@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studi Kasus: Mengenali Varietas Cabai dari Foto Daun dengan Deep Ensemble Learning – Moch Afiful Islam</title>
+<style>
+:root{--bg:#f4f7f2;--sf:#fff;--tx:#17271c;--mu:#5a6d5f;--ln:#d9e2d6;--ac:#2f7d44;--acbg:#e4f1e5;--am:#d99a1e;--b2:#b8651b;--hd:#17361f;--cd:#17361f;--cdt:#dcebdd}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1b13;--sf:#162a1d;--tx:#e6f0e7;--mu:#95ab99;--ln:#2a4331;--ac:#6cc283;--acbg:#193524;--am:#f0b94a;--b2:#e89a5a;--hd:#0a140e;--cd:#0a140e;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.7 "Segoe UI",system-ui,sans-serif}
+header{background:var(--hd);color:#fff;padding:48px 20px 40px}
+.in{max-width:780px;margin:0 auto;padding:0 20px}header .in{padding:0}
+header small{color:var(--am);font-size:15px}
+h1{font:700 clamp(27px,5vw,40px)/1.2 Georgia,serif;margin:10px 0 14px}
+header p{margin:0;max-width:60ch;font-size:18px;opacity:.92}
+nav{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);overflow-x:auto;white-space:nowrap;padding:8px 0}
+nav a{display:inline-block;padding:4px 12px;color:var(--mu);text-decoration:none;font-size:14px;border-radius:14px}
+nav a:hover{background:var(--acbg);color:var(--ac)}
+section{padding:36px 0 8px}
+h2{font:700 26px/1.3 Georgia,serif;margin:0 0 12px}h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.sum{background:var(--sf);border:1px solid var(--ln);border-left:5px solid var(--am);border-radius:8px;padding:16px 20px;margin:28px 0 0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.k div{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
+.k strong{display:block;font:700 28px Georgia,serif;color:var(--ac)}
+.k span{font-size:14px;color:var(--mu);line-height:1.4;display:block}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}
+.flow span{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:6px 12px;font-size:15px}
+.flow .h{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lbl{font-size:13px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+td.n,th.n{text-align:right}tr.t td{font-weight:700}
+code{background:var(--acbg);color:var(--ac);padding:1px 6px;border-radius:4px;font-size:.88em}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:14px 18px;margin:10px 0}
+.note{background:var(--sf);border:1px solid var(--am);border-radius:8px;padding:14px 18px;margin:16px 0}
+dl{margin:0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}
+.cmp{display:grid;grid-template-columns:90px 1fr;gap:6px 12px;align-items:center;font-size:14px;margin:8px 0}
+.bar{height:16px;border-radius:3px;background:var(--ac);color:#fff;font-size:12px;line-height:16px;padding-left:6px;white-space:nowrap}
+.bar.b{background:var(--b2)}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mu);margin:6px 0 0}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+footer{margin-top:44px;padding:28px 0 44px;border-top:1px solid var(--ln);color:var(--mu);font-size:15px}
+footer a{color:var(--ac)}
+:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+</style>
+</head>
+<body><style>.pf-bar{position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 16px;background:var(--sf,#fff);border-bottom:1px solid var(--ln,#ddd);font:600 14px "Segoe UI",system-ui,sans-serif}.pf-bar a{color:var(--ac,#1565b8);text-decoration:none}.pf-bar a:hover{text-decoration:underline}nav{top:41px!important}html{scroll-padding-top:100px!important}</style><div class="pf-bar"><a href="index.html#proyek">← Portofolio Moch Afiful Islam</a><a href="mailto:islamafiful1907@gmail.com?subject=Diskusi%20studi%20kasus">Diskusikan proyek ini</a></div>
+<header><div class="in">
+<small>Studi kasus penelitian · Computer Vision · IC3INA 2026 (IEEE)</small>
+<h1>Mengenali Varietas Cabai dari Foto Daun dengan Ensemble Learning</h1>
+<p>Oleh Moch Afiful Islam dan tim peneliti. Dokumen ini menceritakan penelitian kami dari masalah di lapangan sampai hasil, dengan bahasa yang bisa diikuti tanpa latar belakang teknis.</p>
+</div></header>
+<nav><div class="in">
+<a href="#ringkasan">Ringkasan</a><a href="#masalah">Masalah</a><a href="#data">Data</a><a href="#metode">Dua pendekatan</a><a href="#tuning">Penyetelan</a><a href="#hasil">Hasil</a><a href="#waktu">Efisiensi</a><a href="#catatan">Catatan</a><a href="#saran">Langkah lanjut</a>
+</div></nav>
+
+<div class="in">
+
+<div class="sum" id="ringkasan">
+<b>Ringkasan singkat.</b> Cabai dari varietas berbeda memiliki daun yang sangat mirip, sehingga mengenalinya secara visual lambat dan sering keliru. Kami membandingkan dua cara agar komputer bisa melakukannya dari foto daun (2.077 foto, 4 varietas). Cara kedua, yang menggabungkan beberapa model sederhana di atas fitur dari jaringan saraf ResNet18 (<i>stacking</i>), mencapai akurasi <b>92%</b> pada data uji, dibanding <b>88%</b> untuk cara pertama, dan prosesnya sekitar <b>tujuh kali lebih cepat</b>.
+</div>
+<div class="k">
+<div><strong>2.077</strong><span>foto daun dari 4 varietas cabai</span></div>
+<div><strong>92%</strong><span>akurasi pendekatan stacking pada 416 foto uji</span></div>
+<div><strong>88%</strong><span>akurasi pendekatan pembanding (transfer learning)</span></div>
+<div><strong>≈7×</strong><span>lebih cepat: 364 detik vs 2.464 detik</span></div>
+</div>
+
+<section id="masalah">
+<h2>1. Masalah yang ingin dipecahkan</h2>
+<p>Cabai adalah komoditas bernilai tinggi di Indonesia. Mengetahui varietas dengan tepat penting untuk sertifikasi benih, pemuliaan, dan pengendalian mutu. Saat ini pemeriksaan umumnya dilakukan ahli yang mengamati bentuk daun dengan mata. Cara ini lambat, tidak selalu konsisten antarpemeriksa, dan mudah keliru karena banyak varietas memiliki bentuk dan tekstur daun yang hampir sama.</p>
+<p>Jaringan saraf tiruan untuk citra sudah banyak dipakai di pertanian, tetapi satu model tunggal pada data yang terbatas cenderung tidak stabil. Pertanyaan penelitian kami: apakah menggabungkan beberapa model (<i>ensemble</i>) dapat mengenali varietas cabai dengan lebih akurat dan efisien dibanding pendekatan transfer learning yang sudah disetel baik?</p>
+</section>
+
+<section id="data">
+<h2>2. Data yang digunakan</h2>
+<p>Kami mengumpulkan 2.077 foto daun dari empat varietas yang umum di Indonesia. Foto diambil dengan ponsel biasa di bawah cahaya matahari alami, tanpa pencahayaan khusus atau jarak tetap, sehingga kondisinya menyerupai penggunaan nyata di lapangan.</p>
+<div class="scroll"><table>
+<tr><th>Varietas</th><th class="n">Jumlah foto</th></tr>
+<tr><td>Carvi Agrihorti</td><td class="n">675</td></tr>
+<tr><td>Ciko</td><td class="n">420</td></tr>
+<tr><td>Lingga</td><td class="n">411</td></tr>
+<tr><td>Tanjung</td><td class="n">571</td></tr>
+<tr class="t"><td>Total</td><td class="n">2.077</td></tr>
+</table></div>
+<p style="margin-top:14px">Data dibagi 80:20 dengan proporsi varietas dijaga: <b>1.661 foto untuk melatih</b> dan <b>416 foto untuk menguji</b>. Foto uji tidak dipakai selama pelatihan. Setiap foto diubah ke ukuran 224 × 224 piksel dan dinormalisasi sesuai standar ResNet18. Kami sengaja tidak menambahkan augmentasi (memutar, memotong, membalik gambar) agar kinerja diukur pada kondisi yang sederhana seperti pengguna sungguhan memotret daun.</p>
+</section>
+
+<section id="metode">
+<h2>3. Dua pendekatan yang dibandingkan</h2>
+<p>Keduanya memakai <b>ResNet18</b>, jaringan saraf konvolusi yang sebelumnya sudah dilatih pada jutaan gambar umum (ImageNet). Pengetahuan visual dasar dari jaringan ini dipinjam, sehingga kami tidak perlu melatih dari nol.</p>
+<div class="lbl">Pendekatan 1: pembanding</div>
+<div class="flow"><span>Foto daun</span>→<span>ResNet18 (dibekukan)</span>→<span>Lapisan klasifikasi baru, dilatih</span>→<span class="h">Prediksi varietas</span></div>
+<p>Ini <i>transfer learning</i>: ResNet18 dibekukan, dan hanya lapisan baru di bagian akhir yang dilatih untuk empat varietas. Pelatihan dihentikan lebih awal jika tidak ada perbaikan selama 10 putaran, untuk mencegah model menghafal.</p>
+<div class="lbl">Pendekatan 2: yang kami usulkan</div>
+<div class="flow"><span>Foto daun</span>→<span>ResNet18 sebagai pengekstrak ciri (512 angka per foto)</span>→<span>SVM + Decision Tree</span>→<span>Logistic Regression menggabungkan</span>→<span class="h">Prediksi varietas</span></div>
+<p>Di sini ResNet18 hanya dipakai untuk mengubah setiap foto menjadi 512 angka yang merangkum ciri daun. Angka-angka itu kemudian diberikan kepada dua model klasik yang cara berpikirnya berbeda:</p>
+<dl>
+<dt>SVM</dt><dd>Mencari batas pemisah terbaik antarvarietas.</dd>
+<dt>Decision Tree</dt><dd>Mengambil keputusan lewat serangkaian pertanyaan ya atau tidak tentang ciri tersebut.</dd>
+<dt>Logistic Regression (penggabung)</dt><dd>Belajar seberapa besar mempercayai tiap model. Saat satu model keliru, model lain sering benar, dan penggabung belajar menyeimbangkannya. Teknik ini disebut <i>stacking</i>.</dd>
+</dl>
+</section>
+
+<section id="tuning">
+<h2>4. Menyetel pengaturan model</h2>
+<p>Pengaturan model (<i>hyperparameter</i>) dicari secara sistematis dengan <b>GridSearchCV</b> dan validasi silang 5 lipatan. Data latih dibagi lima bagian, dan setiap kombinasi pengaturan diuji berganti-ganti pada bagian yang berbeda, lalu dipilih yang paling akurat.</p>
+<div class="scroll"><table>
+<tr><th>Pendekatan</th><th>Pengaturan terbaik</th><th class="n">Akurasi validasi silang</th></tr>
+<tr><td>Transfer learning</td><td>batch 32, learning rate 0,0001, ResNet18 dibekukan</td><td class="n">87,06%</td></tr>
+<tr><td>Stacking</td><td>SVM C=10 (RBF), Decision Tree kriteria entropy kedalaman 20, penggabung C=20</td><td class="n">91,63%</td></tr>
+</table></div>
+<p style="margin-top:14px">Pengaturan terbaik untuk transfer learning ternyata tetap membekukan ResNet18. Dugaan kami, data sebesar 2.077 foto masih terlalu kecil untuk melatih ulang seluruh jaringan tanpa risiko menghafal.</p>
+</section>
+
+<section id="hasil">
+<h2>5. Hasil pada 416 foto uji</h2>
+<p>Pada foto yang belum pernah dilihat model, stacking mencapai akurasi <b>92%</b> dan transfer learning <b>88%</b>. Rata-rata F1 antarvarietas (ukuran yang menyeimbangkan ketepatan dan kelengkapan) naik dari 0,86 menjadi 0,91. Perbaikan terbesar ada di varietas yang paling sulit dikenali:</p>
+<div class="lbl">Recall per varietas (dari 100 daun varietas itu, berapa yang dikenali benar)</div>
+<div class="cmp">
+<span>Carvi Agrihorti</span><div><div class="bar b" style="width:96%">96%</div><div class="bar" style="width:95%;margin-top:3px">95%</div></div>
+<span>Ciko</span><div><div class="bar b" style="width:73%">73%</div><div class="bar" style="width:83%;margin-top:3px">83%</div></div>
+<span>Lingga</span><div><div class="bar b" style="width:82%">82%</div><div class="bar" style="width:91%;margin-top:3px">91%</div></div>
+<span>Tanjung</span><div><div class="bar b" style="width:94%">94%</div><div class="bar" style="width:96%;margin-top:3px">96%</div></div>
+</div>
+<div class="key"><span><i style="background:var(--b2)"></i>Transfer learning</span><span><i style="background:var(--ac)"></i>Stacking</span></div>
+<div class="scroll" style="margin-top:14px"><table>
+<tr><th>Varietas</th><th class="n">F1 transfer</th><th class="n">F1 stacking</th><th class="n">Jumlah foto uji</th></tr>
+<tr><td>Carvi Agrihorti</td><td class="n">0,97</td><td class="n">0,97</td><td class="n">135</td></tr>
+<tr><td>Ciko</td><td class="n">0,76</td><td class="n">0,85</td><td class="n">84</td></tr>
+<tr><td>Lingga</td><td class="n">0,83</td><td class="n">0,91</td><td class="n">82</td></tr>
+<tr><td>Tanjung</td><td class="n">0,89</td><td class="n">0,93</td><td class="n">115</td></tr>
+<tr class="t"><td>Akurasi keseluruhan</td><td class="n">0,88</td><td class="n">0,92</td><td class="n">416</td></tr>
+</table></div>
+<p style="margin-top:14px">Carvi Agrihorti sudah dikenali hampir sempurna oleh kedua pendekatan. Pada transfer learning, Ciko adalah yang paling sulit: lebih dari satu dari empat daun Ciko salah dikenali. Stacking menaikkan recall Ciko dari 73% menjadi 83% dan Lingga dari 82% menjadi 91%.</p>
+</section>
+
+<section id="waktu">
+<h2>6. Efisiensi waktu</h2>
+<p>Seluruh percobaan berjalan di CPU (tanpa GPU) pada komputer berkinerja tinggi (96 inti, RAM 201 GB).</p>
+<div class="cmp" style="grid-template-columns:110px 1fr">
+<span>Transfer learning</span><div class="bar b" style="width:100%">2.464 detik (≈41 menit)</div>
+<span>Stacking</span><div class="bar" style="width:15%;min-width:130px">364 detik (≈6 menit)</div>
+</div>
+<p>Waktu pelatihan akhir model terpilih juga jauh berbeda: 11,7 detik untuk stacking dan 142,8 detik untuk transfer learning. Penyebabnya, stacking mengekstrak ciri dari setiap foto sekali saja, sedangkan transfer learning harus melewatkan seluruh jaringan berulang kali pada tiap putaran dan tiap lipatan validasi. Efisiensi ini penting jika model perlu dilatih ulang secara rutin ketika foto baru terkumpul.</p>
+</section>
+
+<section id="catatan">
+<h2>7. Catatan dalam membaca hasil</h2>
+<div class="note">
+<p><b>Ukuran data dan pengujian terbatas.</b> Hasil berasal dari satu pembagian data (416 foto uji) pada satu kumpulan foto, tanpa pengulangan dengan pembagian berbeda, sehingga selisih beberapa poin persen sebaiknya dibaca sebagai indikasi, bukan angka pasti.</p>
+<p><b>Pembanding dibekukan.</b> Pada pendekatan transfer learning, jaringan ResNet18 tidak diperbarui, dan lapisan barunya relatif sederhana. Hasil 88% menggambarkan konfigurasi ini, bukan batas atas semua kemungkinan fine-tuning.</p>
+<p style="margin:0"><b>Varietas mirip tetap sulit.</b> Ciko dan Lingga masih paling sering tertukar. Menambah foto kedua varietas ini diperkirakan paling membantu.</p>
+</div>
+</section>
+
+<section id="saran">
+<h2>8. Langkah lanjut</h2>
+<dl>
+<dt>Lebih banyak varietas dan foto</dt><dd>Menambah jenis cabai dan foto Ciko serta Lingga agar pembedaan varietas yang mirip lebih baik.</dd>
+<dt>Pengujian lebih ketat</dt><dd>Mengulang evaluasi dengan beberapa pembagian data dan menguji pada foto dari lokasi dan musim berbeda.</dd>
+<dt>Penerapan di lapangan</dt><dd>Mempercepat dengan GPU dan membawa model ke perangkat ringan atau aplikasi ponsel agar petani dan petugas sertifikasi dapat mengidentifikasi varietas langsung dari foto.</dd>
+</dl>
+</section>
+
+<footer>
+<b>Moch Afiful Islam</b> (penulis pertama) · Fakultas MIPA, Universitas Brawijaya, Malang<br>
+Bersama Syifa Frielsi Nazera (Universitas Sebelas Maret), Efendi Zaenudin, Wiwin Suwarningsih, dan Rinda Kirana (Badan Riset dan Inovasi Nasional, BRIN).<br>
+Dipublikasikan pada 2026 International Conference on Computer, Control, Informatics and its Applications (IC3INA), IEEE. DOI: <a href="https://doi.org/10.1109/IC3INA72033.2026.11714794">10.1109/IC3INA72033.2026.11714794</a><br>
+Seluruh percobaan dijalankan pada HPC Nebula, Universitas Brawijaya.<br>
+<a href="mailto:islamafiful1907@gmail.com">islamafiful1907@gmail.com</a> · <a href="https://linkedin.com/in/moch-afiful-islam">LinkedIn</a> · <a href="https://github.com/mochafifulislam">GitHub</a>
+</footer>
+</div>
+</body>
+</html>

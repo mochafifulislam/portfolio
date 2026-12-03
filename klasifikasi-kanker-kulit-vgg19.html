@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studi Kasus: Klasifikasi 7 Jenis Lesi Kulit dengan VGG19 dan Transfer Learning – Moch Afiful Islam</title>
+<style>
+:root{--bg:#f5f3ee;--sf:#fff;--tx:#14202f;--mu:#5c6876;--ln:#dedbd3;--ac:#0b857a;--acbg:#dff3f0;--co:#d9553a;--cobg:#fbe8e3;--hd:#101b2d}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1824;--sf:#18253a;--tx:#e7edf4;--mu:#97a5b5;--ln:#2b3b52;--ac:#35d0bb;--acbg:#143a3a;--co:#ff8d6e;--cobg:#3a2320;--hd:#0a111c;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.7 "Segoe UI",system-ui,sans-serif}
+header{background:var(--hd);color:#fff;padding:48px 20px 40px;border-bottom:6px solid var(--ac)}
+.in{max-width:780px;margin:0 auto;padding:0 20px}header .in{padding:0}
+header small{color:#35d0bb;font-size:15px}
+h1{font:700 clamp(27px,5vw,40px)/1.2 Georgia,serif;margin:10px 0 14px}
+header p{margin:0;max-width:60ch;font-size:18px;opacity:.92}
+nav{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);overflow-x:auto;white-space:nowrap;padding:8px 0}
+nav a{display:inline-block;padding:4px 12px;color:var(--mu);text-decoration:none;font-size:14px;border-radius:14px}
+nav a:hover{background:var(--acbg);color:var(--ac)}
+section{padding:36px 0 8px}
+h2{font:700 26px/1.3 Georgia,serif;margin:0 0 12px}h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.sum{background:var(--sf);border:1px solid var(--ln);border-left:5px solid var(--co);border-radius:8px;padding:16px 20px;margin:28px 0 0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}
+.k div{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
+.k strong{display:block;font:700 26px Georgia,serif;color:var(--ac)}
+.k span{font-size:14px;color:var(--mu);line-height:1.4;display:block}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}
+.flow span{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:6px 12px;font-size:15px}
+.flow .h{background:var(--ac);color:#fff;border-color:var(--ac)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu);font-weight:600}
+td.n,th.n{text-align:right}
+code{background:var(--acbg);color:var(--ac);padding:1px 6px;border-radius:4px;font-size:.88em}
+.note{background:var(--sf);border:1px solid var(--co);border-radius:8px;padding:14px 18px;margin:16px 0}
+dl{margin:0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}
+.bars{display:grid;grid-template-columns:90px 1fr 52px;gap:6px 10px;align-items:center;font-size:14px;margin:12px 0}
+.bars .t{background:var(--acbg);border-radius:3px;height:16px;position:relative}
+.bars .t i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--ac)}
+.bars .t i.c{background:var(--co)}
+.bars span:last-child{text-align:right;color:var(--mu)}
+.cap{font-size:13px;color:var(--mu);margin:4px 0 14px}
+footer{margin-top:44px;padding:28px 0 44px;border-top:1px solid var(--ln);color:var(--mu);font-size:15px}
+footer a{color:var(--ac)}
+:focus-visible{outline:2px solid var(--co);outline-offset:2px}
+</style>
+</head>
+<body><style>.pf-bar{position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 16px;background:var(--sf,#fff);border-bottom:1px solid var(--ln,#ddd);font:600 14px "Segoe UI",system-ui,sans-serif}.pf-bar a{color:var(--ac,#1565b8);text-decoration:none}.pf-bar a:hover{text-decoration:underline}nav{top:41px!important}html{scroll-padding-top:100px!important}</style><div class="pf-bar"><a href="index.html#proyek">← Portofolio Moch Afiful Islam</a><a href="mailto:islamafiful1907@gmail.com?subject=Diskusi%20studi%20kasus">Diskusikan proyek ini</a></div>
+<header><div class="in">
+<small>Studi kasus · Computer Vision · Kapita Selekta Computer Vision, Universitas Brawijaya (2025)</small>
+<h1>Mengenali 7 Jenis Lesi Kulit dari Foto Dermatoskopi dengan VGG19</h1>
+<p>Oleh Moch Afiful Islam. Dokumen ini menceritakan proyek saya dari masalah medis sampai hasil, dengan bahasa yang bisa diikuti tanpa latar belakang kedokteran maupun teknis.</p>
+</div></header>
+<nav><div class="in">
+<a href="#ringkasan">Ringkasan</a><a href="#masalah">Masalah</a><a href="#data">Data</a><a href="#metode">Cara kerja</a><a href="#hasil">Hasil</a><a href="#catatan">Catatan</a><a href="#saran">Langkah lanjut</a>
+</div></nav>
+
+<div class="in">
+
+<div class="sum" id="ringkasan">
+<b>Ringkasan singkat.</b> Saya melatih model kecerdasan buatan untuk mengenali tujuh jenis lesi kulit dari foto dermatoskopi (foto kulit dengan pembesaran). Memakai data publik <b>HAM10000</b> (10.015 foto) dan jaringan saraf <b>VGG19</b> yang sudah berpengalaman membaca jutaan gambar, model mencapai akurasi <b>92,80%</b> dengan AUC <b>0,9927</b> pada 9.387 foto uji. Kelas yang paling sulit adalah nevi (tahi lalat jinak) dan melanoma. Karena urutan pengolahan datanya, angka ini perlu dibaca dengan hati-hati; penjelasannya ada di bagian <a href="#catatan" style="color:var(--ac)">Catatan</a>.
+</div>
+<div class="k">
+<div><strong>10.015</strong><span>foto dermatoskopi asli (HAM10000)</span></div>
+<div><strong>7</strong><span>jenis lesi kulit yang dikenali</span></div>
+<div><strong>92,80%</strong><span>akurasi pada data uji</span></div>
+<div><strong>0,9927</strong><span>skor AUC (skala 0 sampai 1)</span></div>
+</div>
+
+<section id="masalah">
+<h2>1. Masalah yang ingin dipecahkan</h2>
+<p>Dokter umumnya mengenali lesi kulit dengan mengamatinya, dan penilaian visual seperti ini bersifat subjektif: dua pemeriksa bisa menilai berbeda, apalagi untuk lesi yang bentuknya mirip. Padahal deteksi dini sangat menentukan. Menurut WHO (2022), ada lebih dari tiga juta kasus baru kanker kulit non-melanoma setiap tahun, dan sekitar 132 ribu kasus melanoma, jenis yang paling agresif.</p>
+<p>Banyak studi terdahulu hanya membedakan tiga kelas. Tujuan saya lebih luas: <b>membangun dan menguji model yang membedakan tujuh jenis lesi sekaligus</b>, sebagai alat bantu pembanding, bukan pengganti dokter.</p>
+</section>
+
+<section id="data">
+<h2>2. Data yang digunakan</h2>
+<p>HAM10000 adalah kumpulan 10.015 foto dermatoskopi yang terbuka untuk riset. Setiap foto sudah diberi label jenis lesinya. Masalah utamanya: jumlah tiap jenis <b>sangat tidak seimbang</b>. Nevi mencakup sekitar 67% dari seluruh foto, sedangkan dermatofibroma hanya sekitar 1%.</p>
+<div class="bars" id="dist"></div>
+<p class="cap">Jumlah foto per kelas pada data asli.</p>
+<div class="scroll"><table>
+<tr><th>Kode</th><th>Jenis lesi</th><th>Gambaran singkat</th></tr>
+<tr><td>NV</td><td>Nevi melanositik</td><td>Tahi lalat jinak, paling umum</td></tr>
+<tr><td>MEL</td><td>Melanoma</td><td>Kanker kulit paling agresif</td></tr>
+<tr><td>BKL</td><td>Lesi mirip keratosis jinak</td><td>Bercak jinak, misalnya tahi lalat usia</td></tr>
+<tr><td>BCC</td><td>Karsinoma sel basal</td><td>Kanker kulit yang paling sering ditemukan, jarang menyebar</td></tr>
+<tr><td>AKIEC</td><td>Keratosis aktinik dan karsinoma intraepitelial</td><td>Lesi prakanker atau kanker tahap awal akibat paparan matahari</td></tr>
+<tr><td>VASC</td><td>Lesi pembuluh darah</td><td>Kelainan pada pembuluh darah kulit</td></tr>
+<tr><td>DF</td><td>Dermatofibroma</td><td>Benjolan jinak pada kulit</td></tr>
+</table></div>
+</section>
+
+<section id="metode">
+<h2>3. Cara kerja</h2>
+<div class="flow"><span>1. Ubah ukuran foto (32×32 piksel)</span>→<span>2. Seimbangkan jumlah kelas</span>→<span>3. Bagi 80% latih dan 20% uji</span>→<span>4. Pakai VGG19 yang sudah berpengalaman</span>→<span class="h">5. Latih dan uji</span></div>
+<dl>
+<dt>Menyeimbangkan data (oversampling)</dt><dd>Agar model tidak hanya belajar mengenali nevi, foto pada kelas kecil digandakan sampai setiap kelas berjumlah 6.705 foto, sehingga totalnya 46.935. Data kemudian dibagi: 37.548 foto untuk melatih dan 9.387 untuk menguji.</dd>
+<dt>Transfer learning dengan VGG19</dt><dd>VGG19 adalah jaringan saraf yang sudah dilatih pada jutaan foto umum (ImageNet), sehingga sudah paham tepi, tekstur, dan bentuk. Pengetahuan itu dipinjam, enam lapisan pertamanya tidak diubah, lalu bagian akhirnya diganti agar bisa membedakan tujuh jenis lesi.</dd>
+<dt>Bagian klasifikasi baru</dt><dd>Hasil ekstraksi ciri (512 angka per foto) dinormalisasi, melewati dua lapisan padat berukuran 4096 dengan dropout 0,5 untuk mencegah model menghafal, lalu ditutup lapisan softmax yang menghasilkan peluang untuk tujuh kelas.</dd>
+<dt>Pelatihan</dt><dd>Optimizer Adam dengan learning rate 0,001, 25 putaran (epoch), ukuran batch 50, dan validasi silang 2 lipatan, yaitu data latih dibagi dua bagian yang bergantian dipakai untuk memeriksa kemajuan.</dd>
+</dl>
+</section>
+
+<section id="hasil">
+<h2>4. Hasil pada data uji</h2>
+<div class="k">
+<div><strong>92,80%</strong><span>akurasi</span></div>
+<div><strong>92,78%</strong><span>presisi rata-rata antarkelas</span></div>
+<div><strong>92,84%</strong><span>recall rata-rata antarkelas</span></div>
+<div><strong>92,74%</strong><span>F1 rata-rata antarkelas</span></div>
+</div>
+<p>Presisi menunjukkan seberapa sering tebakan model benar, recall menunjukkan seberapa banyak kasus yang berhasil ditemukan, dan F1 menggabungkan keduanya. Loss uji 0,239 dan AUC 0,9927 (mendekati 1 berarti pemisahan antarkelas sangat baik).</p>
+<h3>Skor F1 per kelas</h3>
+<div class="bars" id="f1"></div>
+<p class="cap">Batang oranye menandai tiga kelas dengan skor terendah.</p>
+<p>Empat kelas kecil dikenali hampir sempurna (DF 1,00, VASC 0,99, BCC 0,98, AKIEC 0,96), sedangkan tiga kelas yang paling umum adalah yang paling sulit: BKL dan melanoma 0,87, serta nevi 0,81. Menurut analisis proyek, nevi dan melanoma adalah pasangan yang paling sering tertukar, hal yang wajar karena keduanya sama-sama berupa bercak berpigmen yang bisa tampak mirip.</p>
+</section>
+
+<section id="catatan">
+<h2>5. Catatan dalam membaca hasil</h2>
+<div class="note">
+<p><b>Penggandaan data dilakukan sebelum pembagian.</b> Pada alur proyek, oversampling (tahap 2) dilakukan sebelum pembagian data latih dan uji (tahap 3). Akibatnya salinan foto yang sama dari kelas kecil bisa muncul di data latih sekaligus data uji, sehingga model seolah-olah “mengenali” foto yang pernah dilihatnya. Polanya terlihat pada hasil: kelas yang paling banyak digandakan (DF, VASC, BCC, AKIEC) mendapat skor hampir sempurna, sedangkan nevi yang tidak digandakan mendapat skor terendah. Karena itu angka 92,80% kemungkinan lebih tinggi daripada kinerja pada foto yang benar-benar baru.</p>
+<p><b>Foto berukuran sangat kecil.</b> Foto diubah menjadi 32×32 piksel, jauh lebih kecil dari ukuran 224×224 yang biasa dipakai VGG19, sehingga detail halus lesi hilang.</p>
+<p><b>Satu sumber data.</b> Model baru diuji pada HAM10000 dan belum divalidasi pada dataset lain atau foto dari kamera dan klinik yang berbeda.</p>
+<p><b>Belum ada perincian kesalahan penting.</b> Kesalahan terburuk dalam konteks ini adalah melanoma yang dikira jinak. Karena itu recall khusus melanoma dan tabel kebingungan (<i>confusion matrix</i>) perlu dilaporkan, dan belum tersedia di ringkasan ini.</p>
+<p style="margin:0"><b>Ini bukan alat diagnosis.</b> Proyek ini latihan akademik dan tidak boleh dipakai untuk keputusan medis.</p>
+</div>
+</section>
+
+<section id="saran">
+<h2>6. Langkah lanjut</h2>
+<dl>
+<dt>Evaluasi yang lebih adil</dt><dd>Memisahkan data uji lebih dulu (sebaiknya per lesi, karena satu lesi bisa memiliki beberapa foto), lalu menggandakan hanya data latih. Angka yang dihasilkan kemungkinan lebih rendah, tetapi lebih dapat dipercaya.</dd>
+<dt>Resolusi dan model lain</dt><dd>Menaikkan resolusi ke 224×224 dan membandingkan dengan ResNet50 serta EfficientNet.</dd>
+<dt>Penanganan ketidakseimbangan</dt><dd>Mencoba pembobotan kelas atau SMOTE pada data latih saja.</dd>
+<dt>Validasi eksternal</dt><dd>Menguji pada dataset kulit lain dan melaporkan recall melanoma beserta confusion matrix.</dd>
+</dl>
+</section>
+
+<footer>
+<b>Moch Afiful Islam</b> · Data Scientist & Data Engineer · Malang, Indonesia<br>
+Proyek mata kuliah Kapita Selekta Computer Vision, Matematika, Universitas Brawijaya, 2025.<br>
+<a href="mailto:islamafiful1907@gmail.com">islamafiful1907@gmail.com</a> · <a href="https://linkedin.com/in/moch-afiful-islam">LinkedIn</a> · <a href="https://github.com/mochafifulislam">GitHub</a>
+</footer>
+</div>
+<script>
+function fill(id,rows,max,fmt,hi){var el=document.getElementById(id);rows.forEach(function(r,i){var w=r[1]/max*100;var c=hi&&hi.indexOf(i)>-1?' class="c"':'';
+el.insertAdjacentHTML('beforeend','<span>'+r[0]+'</span><div class="t"><i'+c+' style="width:'+w+'%"></i></div><span>'+fmt(r[1])+'</span>')})}
+fill('dist',[['Nevi (NV)',6705],['Melanoma',1113],['BKL',1099],['BCC',514],['AKIEC',327],['VASC',142],['DF',115]],6705,function(v){return v.toLocaleString('id-ID')},[0]);
+fill('f1',[['DF',1.00],['VASC',0.99],['BCC',0.98],['AKIEC',0.96],['BKL',0.87],['MEL',0.87],['NV',0.81]],1,function(v){return v.toFixed(2).replace('.',',')},[4,5,6]);
+</script>
+</body>
+</html>

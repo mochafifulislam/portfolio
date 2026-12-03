@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studi Kasus: Segmentasi Nasabah BSI KCP Batamindo dengan K-Means Clustering – Moch Afiful Islam</title>
+<style>
+:root{--bg:#f3f6f9;--sf:#fff;--tx:#14233a;--mu:#586a82;--ln:#d8e1ea;--ac:#0b6f8a;--acbg:#e0f0f4;--gd:#e39a14;--hd:#0b2f5c;--o:#d9692b}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1828;--sf:#14243a;--tx:#e6edf6;--mu:#94a7bf;--ln:#28405c;--ac:#59c2dc;--acbg:#16344a;--gd:#f0b94a;--hd:#08111f;--o:#f09a62;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.7 "Segoe UI",system-ui,sans-serif}
+header{background:var(--hd);color:#fff;padding:48px 20px 40px}
+.in{max-width:780px;margin:0 auto;padding:0 20px}header .in{padding:0}
+header small{color:var(--gd);font-size:15px}
+h1{font:700 clamp(27px,5vw,40px)/1.2 Georgia,serif;margin:10px 0 14px}
+header p{margin:0;max-width:60ch;font-size:18px;opacity:.92}
+nav{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);overflow-x:auto;white-space:nowrap;padding:8px 0}
+nav a{display:inline-block;padding:4px 12px;color:var(--mu);text-decoration:none;font-size:14px;border-radius:14px}
+nav a:hover{background:var(--acbg);color:var(--ac)}
+section{padding:36px 0 8px}
+h2{font:700 26px/1.3 Georgia,serif;margin:0 0 12px}h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.sum{background:var(--sf);border:1px solid var(--ln);border-left:5px solid var(--gd);border-radius:8px;padding:16px 20px;margin:28px 0 0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.k div{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
+.k strong{display:block;font:700 28px Georgia,serif;color:var(--ac)}
+.k span{font-size:14px;color:var(--mu);line-height:1.4;display:block}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}
+.flow span{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:6px 12px;font-size:15px}
+.flow .h{background:var(--ac);color:#fff;border-color:var(--ac)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+code{background:var(--acbg);color:var(--ac);padding:1px 6px;border-radius:4px;font-size:.88em}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:14px 18px;margin:10px 0}
+.note{background:var(--sf);border:1px solid var(--gd);border-radius:8px;padding:14px 18px;margin:16px 0}
+dl{margin:0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}
+.chart{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px;margin:12px 0}
+.chart svg{width:100%;height:auto;display:block;color:var(--mu)}
+.cap{font-size:13px;color:var(--mu);margin:4px 0 14px}
+footer{margin-top:44px;padding:28px 0 44px;border-top:1px solid var(--ln);color:var(--mu);font-size:15px}
+footer a{color:var(--ac)}
+:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+</style>
+</head>
+<body><style>.pf-bar{position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 16px;background:var(--sf,#fff);border-bottom:1px solid var(--ln,#ddd);font:600 14px "Segoe UI",system-ui,sans-serif}.pf-bar a{color:var(--ac,#1565b8);text-decoration:none}.pf-bar a:hover{text-decoration:underline}nav{top:41px!important}html{scroll-padding-top:100px!important}</style><div class="pf-bar"><a href="index.html#proyek">← Portofolio Moch Afiful Islam</a><a href="mailto:islamafiful1907@gmail.com?subject=Diskusi%20studi%20kasus">Diskusikan proyek ini</a></div>
+<header><div class="in">
+<small>Studi kasus · Data Analytics · Praktik Kerja Lapangan di PT Bank Syariah Indonesia Tbk.</small>
+<h1>Mengelompokkan Nasabah Bank Syariah Berdasarkan Layanan yang Mereka Pakai</h1>
+<p>Oleh Moch Afiful Islam. Dokumen ini menceritakan proyek analisis data saya di BSI KCP Batamindo, dari pertanyaan bisnis sampai hasil, dengan bahasa yang bisa diikuti tanpa latar belakang teknis.</p>
+</div></header>
+<nav><div class="in">
+<a href="#ringkasan">Ringkasan</a><a href="#konteks">Konteks</a><a href="#masalah">Masalah</a><a href="#data">Data</a><a href="#metode">Cara kerja</a><a href="#hasil">Hasil</a><a href="#catatan">Catatan</a><a href="#saran">Saran</a>
+</div></nav>
+
+<div class="in">
+
+<div class="sum" id="ringkasan">
+<b>Ringkasan singkat.</b> Setiap nasabah bank memakai kombinasi layanan yang berbeda (misalnya kartu debit, layanan gaji, atau aplikasi digital). Saya mengolah data layanan 8.913 baris nasabah BSI KCP Batamindo dengan algoritma <i>K-Means Clustering</i>, dan menemukan bahwa nasabah paling masuk akal dibagi menjadi <b>dua kelompok</b> berdasarkan kemiripan layanan yang dipakai. Hasilnya disimpan dalam file baru yang memberi label kelompok untuk setiap nasabah, sehingga tim bank bisa langsung memakainya.
+</div>
+<div class="k">
+<div><strong>8.913</strong><span>baris data nasabah per 1 Januari 2025</span></div>
+<div><strong>6</strong><span>penanda layanan (ya/tidak) yang dianalisis</span></div>
+<div><strong>2</strong><span>kelompok nasabah hasil analisis</span></div>
+<div><strong>0,37</strong><span>skor silhouette (skala −1 sampai 1)</span></div>
+</div>
+
+<section id="konteks">
+<h2>1. Konteks kegiatan</h2>
+<p>Proyek ini lahir dari Praktik Kerja Lapangan (PKL) saya sebagai mahasiswa Matematika Universitas Brawijaya di <b>BSI KCP Batamindo</b>, Kawasan Industri Batamindo, Batam. Kegiatan berlangsung 25 hari kerja, 6 Januari sampai 14 Februari 2025, pada bidang operasional yang melayani nasabah secara menyeluruh. Hasilnya dipresentasikan pada seminar laporan PKL, 21 Maret 2025.</p>
+<p>Bank Syariah Indonesia sendiri terbentuk pada 1 Februari 2021 dari penggabungan Bank Mandiri Syariah, BNI Syariah, dan BRI Syariah, dengan tujuan layanan lebih lengkap, jangkauan lebih luas, dan permodalan lebih kuat.</p>
+</section>
+
+<section id="masalah">
+<h2>2. Masalah yang ingin dipecahkan</h2>
+<p>Nasabah memakai layanan perbankan dengan pola yang berbeda-beda sesuai kebutuhan, gaya hidup, dan preferensi keuangan. Setiap transaksi dan layanan sudah tercatat di sistem, tetapi catatan sebanyak itu belum menjawab pertanyaan sederhana: <b>nasabah seperti apa saja yang kita punya, dan layanan apa yang mereka pilih?</b></p>
+<p>Tanpa pengelompokan, bank sulit merancang penawaran yang tepat untuk tiap jenis nasabah. Tugas saya adalah menganalisis pola penggunaan layanan dan mengelompokkan nasabah (<i>segmentasi</i>) berdasarkan kemiripannya.</p>
+</section>
+
+<section id="data">
+<h2>3. Data yang digunakan</h2>
+<p>Data berupa file <code>data-pkl.csv</code> berisi nasabah BSI KCP Batamindo per 1 Januari 2025: 8.913 baris dan 7 kolom. Satu kolom adalah nomor identitas, dan enam kolom lainnya adalah penanda apakah nasabah memakai suatu layanan.</p>
+<div class="scroll"><table>
+<tr><th>Kolom</th><th>Isi</th></tr>
+<tr><td><code>id</code></td><td>Nomor urut nasabah</td></tr>
+<tr><td><code>flag_payroll</code></td><td>Y atau N: memakai layanan gaji (payroll) atau tidak</td></tr>
+<tr><td><code>flag_byond</code></td><td>ACTIVATED atau NOT ACTIVATED: aplikasi BYOND sudah diaktifkan atau belum</td></tr>
+<tr><td><code>flag_debitcard</code></td><td>Y atau N: memiliki kartu debit</td></tr>
+<tr><td><code>flag_usak_bsim</code>, <code>flag_cilem</code>, <code>flag_mabrur</code></td><td>Y atau N: memakai layanan BSI dengan nama tersebut</td></tr>
+</table></div>
+</section>
+
+<section id="metode">
+<h2>4. Cara kerja analisis</h2>
+<div class="flow"><span>1. Baca data</span>→<span>2. Siapkan data</span>→<span>3. Kelompokkan</span>→<span>4. Visualisasikan</span>→<span class="h">5. Nilai hasil</span></div>
+<dl>
+<dt>Menyiapkan data</dt><dd>Data diperiksa dan diperbaiki jika ada yang salah atau tidak lengkap, lalu skalanya diseragamkan ke rentang 0 sampai 1 (normalisasi min-max) agar tidak ada kolom yang mendominasi hitungan jarak.</dd>
+<dt>K-Means Clustering</dt><dd>Algoritma ini membagi nasabah ke dalam K kelompok. Caranya: tentukan K titik pusat awal, masukkan setiap nasabah ke pusat terdekat, hitung ulang pusat dari rata-rata anggotanya, dan ulangi sampai pusat tidak banyak berubah.</dd>
+<dt>Elbow Method</dt><dd>K harus ditentukan lebih dulu. Elbow Method mencoba K dari 1 sampai 10 dan melihat di mana penurunan “keragaman dalam kelompok” mulai melandai, seperti siku yang menekuk.</dd>
+<dt>PCA</dt><dd>Data punya banyak kolom sehingga sulit digambar. PCA merangkumnya menjadi dua sumbu supaya hasil pengelompokan bisa dilihat pada satu grafik datar.</dd>
+<dt>Silhouette Score</dt><dd>Mengukur seberapa rapat anggota satu kelompok dan seberapa jauh dari kelompok lain. Nilainya −1 sampai 1; makin dekat 1, makin tegas pemisahannya.</dd>
+</dl>
+</section>
+
+<section id="hasil">
+<h2>5. Hasil</h2>
+<h3>Berapa jumlah kelompok yang tepat?</h3>
+<p>Grafik elbow menunjukkan penurunan paling tajam terjadi dari 1 ke 2 kelompok, setelah itu kurva melandai. Berdasarkan titik tekuk itu, saya memilih <b>dua kelompok</b>.</p>
+<div class="chart">
+<svg viewBox="0 0 360 210" role="img" aria-label="Grafik elbow: nilai WCSS menurun tajam dari 1 ke 2 kelompok lalu melandai">
+<g stroke="currentColor" stroke-opacity=".35"><line x1="40" y1="170" x2="320" y2="170"/><line x1="40" y1="20" x2="40" y2="170"/></g>
+<polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="40,32 70,77 100,95 130,110 160,120 190,128 220,132 250,138 280,142 310,146"/>
+<g fill="var(--ac)"><circle cx="40" cy="32" r="3.5"/><circle cx="100" cy="95" r="3.5"/><circle cx="130" cy="110" r="3.5"/><circle cx="160" cy="120" r="3.5"/><circle cx="190" cy="128" r="3.5"/><circle cx="220" cy="132" r="3.5"/><circle cx="250" cy="138" r="3.5"/><circle cx="280" cy="142" r="3.5"/><circle cx="310" cy="146" r="3.5"/></g>
+<circle cx="70" cy="77" r="7" fill="var(--o)"/>
+<text x="82" y="70" font-size="12" fill="var(--o)" font-weight="700">K = 2</text>
+<g font-size="11" fill="currentColor" text-anchor="middle"><text x="40" y="186">1</text><text x="70" y="186">2</text><text x="100" y="186">3</text><text x="130" y="186">4</text><text x="160" y="186">5</text><text x="190" y="186">6</text><text x="220" y="186">7</text><text x="250" y="186">8</text><text x="280" y="186">9</text><text x="310" y="186">10</text><text x="180" y="204">Jumlah kelompok (K)</text></g>
+<text x="8" y="14" font-size="11" fill="currentColor">Keragaman dalam kelompok (WCSS)</text>
+</svg>
+</div>
+<p class="cap">Gambar ulang dari grafik laporan; nilai WCSS merupakan pendekatan, dengan nilai tertinggi sekitar 7.900 pada K = 1.</p>
+<h3>Seperti apa pemisahannya?</h3>
+<p>Pada grafik PCA, kedua kelompok menempati area yang berbeda: Kelompok 0 di sisi kiri dan Kelompok 1 di sisi kanan. Titik-titik tampak berbaris karena data hanya berupa kombinasi ya/tidak yang jumlah variasinya terbatas.</p>
+<h3>Seberapa baik kualitasnya?</h3>
+<p>Skor silhouette yang diperoleh adalah <b>0,37</b>. Angka ini menunjukkan kelompok sudah terbentuk dan terpisah, tetapi belum sangat tegas: ada sebagian nasabah yang polanya berada di antara kedua kelompok.</p>
+<h3>Hasil yang bisa langsung dipakai</h3>
+<p>Setiap nasabah diberi kolom baru bernama <code>Kelompok</code> (nilai 0 atau 1), lalu seluruh data disimpan dalam file <code>clustered-data-pkl.csv</code>. Sebagai gambaran dari contoh baris yang ditampilkan di laporan, nasabah yang belum memakai layanan <code>usak_bsim</code> masuk Kelompok 0, sedangkan yang memakainya masuk Kelompok 1.</p>
+</section>
+
+<section id="catatan">
+<h2>6. Catatan dalam membaca hasil</h2>
+<div class="note">
+<p><b>Pemisahan kelompok bersifat sedang.</b> Skor silhouette 0,37 menandakan struktur kelompok yang masuk akal tetapi tidak tajam. Karena itu hasil lebih tepat dipakai sebagai gambaran awal pola nasabah, bukan batas yang kaku.</p>
+<p><b>Jumlah kelompok adalah keputusan yang bisa diperdebatkan.</b> Kurva elbow turun landai tanpa tekukan yang sangat tajam, sehingga K = 3 juga mungkin layak dicoba untuk mendapat segmen yang lebih rinci.</p>
+<p><b>Data berupa ya/tidak.</b> K-Means menghitung jarak numerik, sedangkan data ini berupa kategori. Metode yang dirancang untuk data kategorik, seperti K-Modes, bisa menjadi pembanding.</p>
+<p style="margin:0"><b>Profil tiap kelompok belum dirinci.</b> Laporan ini menghasilkan label kelompok, tetapi belum menghitung persentase penggunaan tiap layanan pada masing-masing kelompok. Langkah itu dibutuhkan untuk memberi nama dan strategi pada tiap segmen.</p>
+</div>
+</section>
+
+<section id="saran">
+<h2>7. Saran pengembangan</h2>
+<dl>
+<dt>Perbandingan ukuran kualitas</dt><dd>Menambah Davies-Bouldin Index dan Calinski-Harabasz Index di samping silhouette, agar pemilihan jumlah kelompok didukung lebih dari satu ukuran.</dd>
+<dt>Profil dan nama segmen</dt><dd>Menghitung penggunaan layanan per kelompok, lalu menerjemahkannya menjadi pesan atau penawaran yang sesuai untuk tiap segmen.</dd>
+<dt>Analisis rutin</dt><dd>Mengulang segmentasi layanan digital banking secara berkala agar perubahan perilaku nasabah terpantau.</dd>
+</dl>
+</section>
+
+<footer>
+<b>Moch Afiful Islam</b> · Data Scientist & Data Engineer · Malang, Indonesia<br>
+Lulusan S1 Matematika Universitas Brawijaya. Proyek ini disusun dari kegiatan PKL di PT Bank Syariah Indonesia Tbk. KCP Batamindo (Januari sampai Februari 2025).<br>
+<a href="mailto:islamafiful1907@gmail.com">islamafiful1907@gmail.com</a> · <a href="https://linkedin.com/in/moch-afiful-islam">LinkedIn</a> · <a href="https://github.com/mochafifulislam">GitHub</a>
+</footer>
+</div>
+</body>
+</html>

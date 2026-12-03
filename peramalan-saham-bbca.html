@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studi Kasus: Peramalan Harga Penutupan Saham BBCA dengan Holt's Double Exponential Smoothing – Moch Afiful Islam</title>
+<style>
+:root{--bg:#f4f6f9;--sf:#fff;--tx:#16233b;--mu:#5a6a82;--ln:#d9e0ea;--ac:#1b7f6b;--acbg:#e1f2ee;--gd:#d8921a;--hd:#14284b;--o:#c5532f}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1626;--sf:#142238;--tx:#e6edf6;--mu:#94a6bf;--ln:#283f5b;--ac:#5cc7ae;--acbg:#16362f;--gd:#f0b94a;--hd:#08101e;--o:#f09a62;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.7 "Segoe UI",system-ui,sans-serif}
+header{background:var(--hd);color:#fff;padding:48px 20px 40px}
+.in{max-width:780px;margin:0 auto;padding:0 20px}header .in{padding:0}
+header small{color:var(--gd);font-size:15px}
+h1{font:700 clamp(27px,5vw,40px)/1.2 Georgia,serif;margin:10px 0 14px}
+header p{margin:0;max-width:60ch;font-size:18px;opacity:.92}
+nav{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);overflow-x:auto;white-space:nowrap;padding:8px 0}
+nav a{display:inline-block;padding:4px 12px;color:var(--mu);text-decoration:none;font-size:14px;border-radius:14px}
+nav a:hover{background:var(--acbg);color:var(--ac)}
+section{padding:36px 0 8px}
+h2{font:700 26px/1.3 Georgia,serif;margin:0 0 12px}h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.sum{background:var(--sf);border:1px solid var(--ln);border-left:5px solid var(--gd);border-radius:8px;padding:16px 20px;margin:28px 0 0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.k div{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
+.k strong{display:block;font:700 28px Georgia,serif;color:var(--ac)}
+.k span{font-size:14px;color:var(--mu);line-height:1.4;display:block}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}
+.flow span{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:6px 12px;font-size:15px}
+.flow .h{background:var(--ac);color:#fff;border-color:var(--ac)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+td.n,th.n{text-align:right}
+code{background:var(--acbg);color:var(--ac);padding:1px 6px;border-radius:4px;font-size:.88em}
+.eq{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:12px 18px;margin:12px 0;font:16px/1.9 Georgia,serif}
+.note{background:var(--sf);border:1px solid var(--gd);border-radius:8px;padding:14px 18px;margin:16px 0}
+dl{margin:0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}
+.chart{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px;margin:12px 0}
+.chart svg{width:100%;height:auto;display:block;color:var(--mu)}
+.cap{font-size:13px;color:var(--mu);margin:4px 0 14px}
+footer{margin-top:44px;padding:28px 0 44px;border-top:1px solid var(--ln);color:var(--mu);font-size:15px}
+footer a{color:var(--ac)}
+:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+</style>
+</head>
+<body><style>.pf-bar{position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 16px;background:var(--sf,#fff);border-bottom:1px solid var(--ln,#ddd);font:600 14px "Segoe UI",system-ui,sans-serif}.pf-bar a{color:var(--ac,#1565b8);text-decoration:none}.pf-bar a:hover{text-decoration:underline}nav{top:41px!important}html{scroll-padding-top:100px!important}</style><div class="pf-bar"><a href="index.html#proyek">← Portofolio Moch Afiful Islam</a><a href="mailto:islamafiful1907@gmail.com?subject=Diskusi%20studi%20kasus">Diskusikan proyek ini</a></div>
+<header><div class="in">
+<small>Studi kasus · Peramalan Deret Waktu · Universitas Brawijaya</small>
+<h1>Meramalkan Harga Penutupan Saham BBCA dengan Metode Holt</h1>
+<p>Proyek mata kuliah Pengantar Metode Peramalan (Kelompok 1). Dokumen ini menceritakan proyek kami dari pertanyaan sampai hasil, dengan bahasa yang bisa diikuti tanpa latar belakang statistika. Disusun oleh Moch Afiful Islam bersama tim.</p>
+</div></header>
+<nav><div class="in">
+<a href="#ringkasan">Ringkasan</a><a href="#masalah">Masalah</a><a href="#data">Data</a><a href="#metode">Metode</a><a href="#hasil">Hasil</a><a href="#ramalan">Ramalan 2025</a><a href="#catatan">Catatan</a><a href="#saran">Saran</a>
+</div></nav>
+
+<div class="in">
+
+<div class="sum" id="ringkasan">
+<b>Ringkasan singkat.</b> Kami meramalkan harga penutupan bulanan saham PT Bank Central Asia Tbk (BBCA) memakai <i>Holt's Double Exponential Smoothing</i>, metode peramalan yang membaca arah kecenderungan (tren) harga. Dengan 64 data bulanan (Januari 2020 sampai April 2025), kesalahan rata-rata ramalan berada di sekitar <b>3,5% pada data uji</b> dan <b>4,7% pada data latih</b>. Untuk Mei sampai Desember 2025, model memperkirakan harga turun bertahap dari sekitar Rp8.697 menjadi sekitar Rp8.336.
+</div>
+<div class="k">
+<div><strong>64</strong><span>data harga penutupan bulanan, 2020 sampai 2025</span></div>
+<div><strong>3,48%</strong><span>kesalahan rata-rata (MAPE) pada 19 data uji</span></div>
+<div><strong>4,71%</strong><span>kesalahan rata-rata (MAPE) pada 45 data latih</span></div>
+<div><strong>α = 1, β ≈ 0,19</strong><span>parameter terbaik dari pencarian Solver</span></div>
+</div>
+
+<section id="masalah">
+<h2>1. Pertanyaan yang ingin dijawab</h2>
+<p>Pasar modal Indonesia terus tumbuh: Bursa Efek Indonesia mencatat 7.001.268 investor saham per Mei 2025. BBCA adalah salah satu saham yang paling aktif diperdagangkan dan sering dipakai sebagai tolok ukur sektor perbankan nasional.</p>
+<p>Investor membutuhkan gambaran ke mana harga kemungkinan bergerak agar keputusan lebih terukur. Pertanyaan kami: <b>seberapa baik metode Holt, yang dirancang untuk data yang punya tren, memperkirakan harga penutupan BBCA bulan berikutnya?</b></p>
+</section>
+
+<section id="data">
+<h2>2. Data yang digunakan</h2>
+<p>Kami mengunduh harga penutupan (<i>Close</i>) BBCA dari Yahoo Finance secara otomatis memakai pustaka Python <code>yfinance</code>, lalu menyimpannya sebagai file CSV dan memeriksanya agar tidak ada data kosong. Data berfrekuensi <b>bulanan</b> karena lebih cocok untuk investor jangka menengah hingga panjang dan menghindari gejolak harian yang memicu keputusan terburu-buru.</p>
+<div class="scroll"><table>
+<tr><th>Periode</th><th class="n">Harga penutupan (Rp)</th></tr>
+<tr><td>Januari 2020</td><td class="n">5.638,21</td></tr>
+<tr><td>April 2020</td><td class="n">4.498,38</td></tr>
+<tr><td>Desember 2024</td><td class="n">9.386,19</td></tr>
+<tr><td>Januari 2025</td><td class="n">9.167,91</td></tr>
+<tr><td>Februari 2025</td><td class="n">8.173,51</td></tr>
+<tr><td>Maret 2025</td><td class="n">8.246,27</td></tr>
+<tr><td>April 2025</td><td class="n">8.825,00</td></tr>
+</table></div>
+<p class="cap">Cuplikan dari 64 data. Harga naik secara umum dari awal 2020 hingga pertengahan 2024, lalu bergerak turun dan berfluktuasi.</p>
+<p>Data dibagi menjadi <b>45 data latih</b> (Januari 2020 sampai September 2023) untuk “belajar”, dan <b>19 data uji</b> (Oktober 2023 sampai April 2025) untuk menguji ramalan.</p>
+</section>
+
+<section id="metode">
+<h2>3. Cara kerja metode</h2>
+<p>Metode Holt memandang harga sebagai gabungan dua hal yang terus diperbarui setiap bulan: <b>level</b> (di kisaran berapa harga sekarang) dan <b>tren</b> (naik atau turun berapa per bulan). Ramalan untuk beberapa bulan ke depan adalah level terakhir ditambah tren dikalikan jumlah bulan.</p>
+<div class="eq">
+Level: L<sub>t</sub> = α·Y<sub>t</sub> + (1 − α)(L<sub>t−1</sub> + T<sub>t−1</sub>)<br>
+Tren: T<sub>t</sub> = β(L<sub>t</sub> − L<sub>t−1</sub>) + (1 − β)T<sub>t−1</sub><br>
+Ramalan: F<sub>t+m</sub> = L<sub>t</sub> + m·T<sub>t</sub>
+</div>
+<dl>
+<dt>Y, α, dan β</dt><dd>Y adalah harga sebenarnya. α (0 sampai 1) mengatur seberapa cepat level mengikuti harga terbaru, dan β mengatur seberapa cepat tren berubah. Semakin besar, semakin “sensitif” terhadap data terbaru.</dd>
+<dt>Mencari α dan β terbaik</dt><dd>Kami memakai fitur Solver di Microsoft Excel untuk mencari pasangan α dan β yang membuat kesalahan ramalan sekecil mungkin.</dd>
+<dt>Mengukur kesalahan</dt><dd><b>MAPE</b> adalah rata-rata kesalahan dalam persen (mudah dipahami lintas periode). <b>MSE</b> adalah rata-rata kuadrat kesalahan dalam rupiah (menghukum kesalahan besar).</dd>
+</dl>
+<div class="flow"><span>Ambil data (yfinance)</span>→<span>Bagi 70% latih, 30% uji</span>→<span>Cari α, β (Solver)</span>→<span>Hitung MAPE dan MSE</span>→<span class="h">Ramalkan 2025</span></div>
+</section>
+
+<section id="hasil">
+<h2>4. Hasil evaluasi</h2>
+<p>Parameter terbaik yang ditemukan adalah <b>α = 1</b> dan <b>β = 0,1918</b>. Dengan parameter ini, kesalahan ramalan adalah:</p>
+<div class="scroll"><table>
+<tr><th>Ukuran</th><th class="n">Data latih (45)</th><th class="n">Data uji (19)</th></tr>
+<tr><td>MAPE (rata-rata kesalahan, persen)</td><td class="n">4,71%</td><td class="n">3,48%</td></tr>
+<tr><td>MSE (kuadrat kesalahan, rupiah²)</td><td class="n">139.626</td><td class="n">158.178</td></tr>
+</table></div>
+<p style="margin-top:14px">Artinya, secara rata-rata ramalan satu bulan ke depan meleset sekitar 3 sampai 5 persen dari harga sebenarnya. Pada grafik perbandingan, garis ramalan mengikuti pola harga aktual cukup dekat dan tampak lebih halus karena adanya proses pemulusan.</p>
+<p>MSE data uji lebih besar dari data latih, sementara MAPE-nya lebih kecil. Penyebabnya, harga pada periode uji lebih tinggi (di atas Rp8.000), sehingga selisih dalam rupiah membesar walau persentasenya relatif kecil. Karena itu MAPE lebih adil untuk membandingkan kedua periode.</p>
+</section>
+
+<section id="ramalan">
+<h2>5. Ramalan Mei sampai Desember 2025</h2>
+<div class="scroll"><table>
+<tr><th>Bulan</th><th class="n">Ramalan harga (Rp)</th></tr>
+<tr><td>Mei 2025</td><td class="n">8.696,80</td></tr><tr><td>Juni 2025</td><td class="n">8.645,25</td></tr><tr><td>Juli 2025</td><td class="n">8.593,70</td></tr><tr><td>Agustus 2025</td><td class="n">8.542,15</td></tr><tr><td>September 2025</td><td class="n">8.490,60</td></tr><tr><td>Oktober 2025</td><td class="n">8.439,04</td></tr><tr><td>November 2025</td><td class="n">8.387,49</td></tr><tr><td>Desember 2025</td><td class="n">8.335,94</td></tr>
+</table></div>
+<div class="chart">
+<svg viewBox="0 0 380 220" role="img" aria-label="Harga aktual Desember 2024 sampai April 2025 dan ramalan Mei sampai Desember 2025, yang turun bertahap">
+<g stroke="currentColor" stroke-opacity=".3"><line x1="40" y1="170" x2="360" y2="170"/><line x1="40" y1="30" x2="40" y2="170"/><line x1="40" y1="123" x2="360" y2="123" stroke-dasharray="3 4"/><line x1="40" y1="77" x2="360" y2="77" stroke-dasharray="3 4"/></g>
+<polyline fill="none" stroke="var(--tx)" stroke-width="2.5" points="40,41 66,61 92,154 118,147 144,93"/>
+<polyline fill="none" stroke="var(--o)" stroke-width="2.5" stroke-dasharray="6 4" points="144,93 170,105 196,110 222,115 248,119 274,124 300,129 326,134 352,139"/>
+<g fill="var(--tx)"><circle cx="40" cy="41" r="3.5"/><circle cx="66" cy="61" r="3.5"/><circle cx="92" cy="154" r="3.5"/><circle cx="118" cy="147" r="3.5"/><circle cx="144" cy="93" r="3.5"/></g>
+<g fill="var(--o)"><circle cx="170" cy="105" r="3.5"/><circle cx="196" cy="110" r="3.5"/><circle cx="222" cy="115" r="3.5"/><circle cx="248" cy="119" r="3.5"/><circle cx="274" cy="124" r="3.5"/><circle cx="300" cy="129" r="3.5"/><circle cx="326" cy="134" r="3.5"/><circle cx="352" cy="139" r="3.5"/></g>
+<g font-size="11" fill="currentColor"><text x="4" y="173">8.000</text><text x="4" y="126">8.500</text><text x="4" y="80">9.000</text><text x="4" y="34">9.500</text></g>
+<g font-size="11" fill="currentColor" text-anchor="middle"><text x="40" y="188">Des 24</text><text x="144" y="188">Apr 25</text><text x="248" y="188">Ags 25</text><text x="352" y="188">Des 25</text></g>
+<g font-size="12"><line x1="60" y1="208" x2="84" y2="208" stroke="var(--tx)" stroke-width="2.5"/><text x="90" y="212" fill="currentColor">Harga aktual</text><line x1="190" y1="208" x2="214" y2="208" stroke="var(--o)" stroke-width="2.5" stroke-dasharray="6 4"/><text x="220" y="212" fill="currentColor">Ramalan model</text></g>
+</svg>
+</div>
+<p class="cap">Dibuat ulang dari Tabel data dan Tabel ramalan proyek (satuan rupiah).</p>
+<p>Ramalan turun sekitar Rp51,55 setiap bulan, dari Rp8.696,80 pada Mei menjadi Rp8.335,94 pada Desember. Pola ini muncul karena model meneruskan secara lurus arah tren terakhir yang sedang menurun, bukan karena model mengetahui kejadian pasar tertentu.</p>
+</section>
+
+<section id="catatan">
+<h2>6. Catatan dalam membaca hasil</h2>
+<div class="note">
+<p><b>Nilai α = 1 berarti level mengikuti harga terbaru sepenuhnya.</b> Dengan α = 1, ramalan bulan depan pada dasarnya adalah harga bulan ini ditambah perkiraan tren. Jadi akurasi 3 sampai 5 persen sebaiknya dibandingkan dengan patokan sederhana, misalnya “harga bulan depan sama dengan bulan ini”. Perbandingan ini belum dilakukan di proyek, sehingga belum bisa dikatakan seberapa besar nilai tambah metode Holt.</p>
+<p><b>Ramalan beberapa bulan ke depan berupa garis lurus.</b> Model tidak dapat mengantisipasi pembalikan arah. Makin jauh bulan yang diramalkan, makin kecil keandalannya, dan Desember 2025 jauh kurang pasti dibanding Mei 2025.</p>
+<p><b>Hanya memakai harga masa lalu.</b> Suku bunga, kurs, sentimen global, dan berita perusahaan tidak masuk model, padahal semuanya memengaruhi harga saham.</p>
+<p><b>Data uji hanya 19 bulan.</b> Hasil pada periode sependek itu belum cukup untuk menyimpulkan kinerja di kondisi pasar lain. Selain itu, laporan tidak merinci apakah pencarian α dan β hanya memakai data latih.</p>
+<p style="margin:0">Proyek ini adalah latihan akademik dan bukan saran investasi.</p>
+</div>
+</section>
+
+<section id="saran">
+<h2>7. Saran pengembangan</h2>
+<dl>
+<dt>Bandingkan dengan model lain</dt><dd>ARIMA, SARIMA, serta model machine learning seperti Random Forest atau LSTM, ditambah patokan sederhana (harga bulan lalu), untuk mengukur nilai tambah yang sebenarnya.</dd>
+<dt>Data lebih rinci dan faktor eksternal</dt><dd>Mencoba data mingguan atau harian, serta memasukkan suku bunga, nilai tukar rupiah, dan sentimen pasar global.</dd>
+<dt>Validasi lebih luas dan otomatis</dt><dd>Menguji pada saham perbankan lain, dan menjalankan seluruh proses di Python atau R agar mudah diulang.</dd>
+</dl>
+</section>
+
+<footer>
+<b>Moch Afiful Islam</b> · Data Scientist & Data Engineer · Malang, Indonesia<br>
+Proyek kelompok mata kuliah Pengantar Metode Peramalan, Universitas Brawijaya, bersama Ibnu Fikri, Made Okky Pinehas Karna Jaya, Fahkri Raja Naufalahadi, dan Prayugo Arkananta.<br>
+<a href="mailto:islamafiful1907@gmail.com">islamafiful1907@gmail.com</a> · <a href="https://linkedin.com/in/moch-afiful-islam">LinkedIn</a> · <a href="https://github.com/mochafifulislam">GitHub</a>
+</footer>
+</div>
+</body>
+</html>

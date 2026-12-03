@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studi Kasus: Mendeteksi dan Menghitung Kendaraan dari CCTV Kota Malang dengan YOLOv12 – Moch Afiful Islam</title>
+<style>
+:root{--bg:#f5f5f3;--sf:#fff;--tx:#1b2430;--mu:#5d6773;--ln:#dcdcd6;--ac:#a86400;--acbg:#fdf0d6;--gd:#e0a100;--hd:#1c2530;--sl:#6b7a8c}
+@media (prefers-color-scheme:dark){:root{--bg:#12171e;--sf:#1a212b;--tx:#e8ecf1;--mu:#9aa6b4;--ln:#2d3744;--ac:#f2b84b;--acbg:#33290f;--gd:#f2b84b;--hd:#0b0f14;--sl:#8a9bb0;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.7 "Segoe UI",system-ui,sans-serif}
+header{background:var(--hd);color:#fff;padding:48px 20px 40px;border-bottom:6px solid var(--gd)}
+.in{max-width:780px;margin:0 auto;padding:0 20px}header .in{padding:0}
+header small{color:var(--gd);font-size:15px}
+h1{font:700 clamp(27px,5vw,40px)/1.2 Georgia,serif;margin:10px 0 14px}
+header p{margin:0;max-width:60ch;font-size:18px;opacity:.92}
+nav{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);overflow-x:auto;white-space:nowrap;padding:8px 0}
+nav a{display:inline-block;padding:4px 12px;color:var(--mu);text-decoration:none;font-size:14px;border-radius:14px}
+nav a:hover{background:var(--acbg);color:var(--ac)}
+section{padding:36px 0 8px}
+h2{font:700 26px/1.3 Georgia,serif;margin:0 0 12px}h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.sum{background:var(--sf);border:1px solid var(--ln);border-left:5px solid var(--gd);border-radius:8px;padding:16px 20px;margin:28px 0 0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.k div{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
+.k strong{display:block;font:700 28px Georgia,serif;color:var(--ac)}
+.k span{font-size:14px;color:var(--mu);line-height:1.4;display:block}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px}
+.flow span{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:6px 12px;font-size:15px}
+.flow .h{background:var(--gd);color:#1b2430;border-color:var(--gd);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+td.n,th.n{text-align:right}tr.t td{font-weight:700}
+code{background:var(--acbg);color:var(--ac);padding:1px 6px;border-radius:4px;font-size:.88em}
+.note{background:var(--sf);border:1px solid var(--gd);border-radius:8px;padding:14px 18px;margin:16px 0}
+dl{margin:0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}
+.cmp{display:grid;grid-template-columns:90px 1fr;gap:6px 12px;align-items:center;font-size:14px;margin:8px 0}
+.bar{height:18px;border-radius:3px;background:var(--gd);color:#1b2430;font-size:12px;font-weight:700;line-height:18px;padding-left:6px;white-space:nowrap;margin:2px 0}
+.bar.b{background:var(--sl);color:#fff}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mu);margin:6px 0 0}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cap{font-size:13px;color:var(--mu);margin:4px 0 14px}
+footer{margin-top:44px;padding:28px 0 44px;border-top:1px solid var(--ln);color:var(--mu);font-size:15px}
+footer a{color:var(--ac)}
+:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+</style>
+</head>
+<body><style>.pf-bar{position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 16px;background:var(--sf,#fff);border-bottom:1px solid var(--ln,#ddd);font:600 14px "Segoe UI",system-ui,sans-serif}.pf-bar a{color:var(--ac,#1565b8);text-decoration:none}.pf-bar a:hover{text-decoration:underline}nav{top:41px!important}html{scroll-padding-top:100px!important}</style><div class="pf-bar"><a href="index.html#proyek">← Portofolio Moch Afiful Islam</a><a href="mailto:islamafiful1907@gmail.com?subject=Diskusi%20studi%20kasus">Diskusikan proyek ini</a></div>
+<header><div class="in">
+<small>Studi kasus penelitian · Computer Vision · CAUCHY: Jurnal Matematika Murni dan Aplikasi (2026)</small>
+<h1>Menghitung Kendaraan dari Rekaman CCTV Kota Malang dengan YOLOv12</h1>
+<p>Oleh Moch Afiful Islam (penulis pertama) bersama Efendi Zaenudin dan Indah Yanti. Dokumen ini menceritakan penelitian kami dari masalah lalu lintas sampai hasil, dengan bahasa yang bisa diikuti tanpa latar belakang teknis.</p>
+</div></header>
+<nav><div class="in">
+<a href="#ringkasan">Ringkasan</a><a href="#masalah">Masalah</a><a href="#data">Data</a><a href="#metode">Cara kerja</a><a href="#deteksi">Hasil deteksi</a><a href="#hitung">Hasil penghitungan</a><a href="#catatan">Catatan</a><a href="#saran">Langkah lanjut</a>
+</div></nav>
+
+<div class="in">
+
+<div class="sum" id="ringkasan">
+<b>Ringkasan singkat.</b> Kami membangun sistem yang membaca rekaman CCTV jalan raya, mengenali sepeda motor, kendaraan ringan, dan kendaraan berat, lalu menghitung berapa banyak yang melintas. Sistem ini memakai detektor objek <b>YOLOv12</b> yang digabung dengan pelacak kendaraan <b>SORT</b> atau <b>DeepSORT</b>. Detektor mencapai mAP@0,5 sebesar 97,7% pada data validasi. Untuk penghitungan, DeepSORT lebih akurat daripada SORT di semua lokasi: rata-rata <b>88,37%</b> pada siang hari dan <b>66,68%</b> pada malam hari.
+</div>
+<div class="k">
+<div><strong>800</strong><span>foto CCTV dari 5 ruas jalan, untuk melatih detektor</span></div>
+<div><strong>97,7%</strong><span>mAP@0,5 detektor pada data validasi</span></div>
+<div><strong>88,37%</strong><span>akurasi hitung DeepSORT, siang hari</span></div>
+<div><strong>66,68%</strong><span>akurasi hitung DeepSORT, malam hari</span></div>
+</div>
+
+<section id="masalah">
+<h2>1. Masalah yang ingin dipecahkan</h2>
+<p>Jumlah kendaraan bermotor terus bertambah, dan kemacetan, keterlambatan perjalanan, serta masalah keselamatan ikut meningkat. Perencanaan transportasi membutuhkan data berapa banyak kendaraan yang lewat, tetapi survei konvensional dengan petugas yang menghitung langsung atau sensor yang dipasang di jalan memerlukan tenaga besar, biaya pemasangan dan perawatan tinggi, serta sulit dilakukan terus-menerus.</p>
+<p>Kota sudah memiliki banyak kamera CCTV. Pertanyaan kami: <b>bisakah kamera yang sudah ada dipakai untuk menghitung kendaraan secara otomatis, termasuk di lalu lintas kota Indonesia yang didominasi sepeda motor dan sering padat, serta pada malam hari?</b></p>
+</section>
+
+<section id="data">
+<h2>2. Data yang digunakan</h2>
+<p>Kami memakai dua jenis data dari kamera CCTV publik di lima ruas jalan Kota Malang: Jalan MT Haryono, Ahmad Yani, Ranu Grati, Basuki Rahmat, dan Brigjen S. Supriadi.</p>
+<div class="scroll"><table>
+<tr><th>Jenis data</th><th>Isi</th><th>Fungsi</th></tr>
+<tr><td>Foto</td><td>800 foto: 160 foto per jalan (80 siang dan 80 malam)</td><td>Melatih dan menguji detektor</td></tr>
+<tr><td>Video</td><td>10 rekaman: 5 jalan × siang dan malam, masing-masing 30 detik, 1366×768 piksel, 30 frame per detik</td><td>Menguji penghitungan kendaraan</td></tr>
+</table></div>
+<p style="margin-top:14px">Setiap kendaraan di foto diberi kotak penanda secara manual (menggunakan Roboflow) ke dalam tiga kelas menurut Manual Kapasitas Jalan Indonesia (MKJI): <b>sepeda motor</b>, <b>kendaraan ringan</b>, dan <b>kendaraan berat</b>. Rekaman diperoleh dari Dinas Perhubungan Kota Malang untuk keperluan penelitian. Kami tidak mengumpulkan atau melaporkan data pribadi seperti wajah atau pelat nomor.</p>
+</section>
+
+<section id="metode">
+<h2>3. Cara kerja sistem</h2>
+<div class="flow"><span>Foto CCTV dianotasi</span>→<span>Dilatih: YOLOv12n</span>→<span>Deteksi kendaraan per frame</span>→<span>Pelacakan: SORT atau DeepSORT</span>→<span class="h">Hitung saat melewati garis</span></div>
+<dl>
+<dt>Persiapan gambar</dt><dd>Foto diubah ke ukuran 640×640 piksel dan dijadikan hitam-putih (abu-abu) untuk mengurangi pengaruh perbedaan warna antara siang dan malam. Data dibagi 90% untuk melatih dan 10% untuk validasi, tanpa penambahan variasi buatan (augmentasi).</dd>
+<dt>Deteksi dengan YOLOv12</dt><dd>YOLO (“You Only Look Once”) mengenali dan menandai banyak objek dalam sekali lihat. Kami memakai versi ringan YOLOv12n, dilatih 200 putaran dengan memulai dari model yang sudah berpengalaman (<i>transfer learning</i>) di Google Colab dengan GPU Tesla T4. Model terbaik diambil pada putaran ke-110.</dd>
+<dt>Pelacakan (tracking)</dt><dd>Kendaraan yang sama muncul di banyak frame, sehingga deteksi saja akan menghitungnya berkali-kali. Pelacak memberi tiap kendaraan nomor identitas yang dipertahankan selama bergerak. <b>SORT</b> mencocokkan kendaraan antarframe hanya dari posisi dan arah geraknya. <b>DeepSORT</b> menambahkan ciri tampilan visual kendaraan, sehingga lebih tahan ketika kendaraan tertutup kendaraan lain.</dd>
+<dt>Menghitung</dt><dd>Sebuah garis maya dipasang di setiap rekaman. Kendaraan dihitung satu kali saat titik tengah kotaknya melewati garis ke arah yang ditentukan. Pembanding hasilnya adalah hitungan manual frame demi frame.</dd>
+</dl>
+</section>
+
+<section id="deteksi">
+<h2>4. Hasil deteksi</h2>
+<p>Pada data validasi, detektor mencapai presisi 97,1% (dari yang ditandai, sebagian besar memang kendaraan), recall 95,2% (dari semua kendaraan, sebagian besar terdeteksi), mAP@0,5 97,7%, dan mAP@0,5:0,95 74,9%. Ukuran terakhir lebih ketat karena menuntut kotak penanda sangat pas.</p>
+<div class="scroll"><table>
+<tr><th>Kelas</th><th class="n">Presisi</th><th class="n">Recall</th><th class="n">mAP@0,5</th><th class="n">mAP@0,5:0,95</th></tr>
+<tr><td>Kendaraan berat</td><td class="n">100%</td><td class="n">98,2%</td><td class="n">99,5%</td><td class="n">83,7%</td></tr>
+<tr><td>Kendaraan ringan</td><td class="n">97,7%</td><td class="n">96,7%</td><td class="n">98,8%</td><td class="n">79,5%</td></tr>
+<tr><td>Sepeda motor</td><td class="n">93,5%</td><td class="n">90,6%</td><td class="n">94,9%</td><td class="n">61,6%</td></tr>
+<tr class="t"><td>Keseluruhan</td><td class="n">97,1%</td><td class="n">95,2%</td><td class="n">97,7%</td><td class="n">74,9%</td></tr>
+</table></div>
+<p style="margin-top:14px">Sepeda motor adalah kelas yang paling sulit karena ukurannya kecil, bergerak lincah, dan sering tertutup. Padahal sepeda motor adalah kelas dengan jumlah contoh terbanyak.</p>
+</section>
+
+<section id="hitung">
+<h2>5. Hasil penghitungan: SORT versus DeepSORT</h2>
+<p>Keduanya memakai detektor, rekaman, dan garis hitung yang sama, sehingga perbedaan hasil berasal dari cara melacak. Akurasi dihitung dari seberapa dekat jumlah hasil sistem dengan hitungan manual.</p>
+<div class="cmp">
+<span>Siang</span><div><div class="bar b" style="width:72%">SORT 72,00%</div><div class="bar" style="width:88.4%">DeepSORT 88,37%</div></div>
+<span>Malam</span><div><div class="bar b" style="width:45.8%">SORT 45,84%</div><div class="bar" style="width:66.7%">DeepSORT 66,68%</div></div>
+</div>
+<div class="key"><span><i style="background:var(--sl)"></i>SORT</span><span><i style="background:var(--gd)"></i>DeepSORT</span></div>
+<p style="margin-top:12px">DeepSORT lebih akurat sekitar 16 poin persentase pada siang hari dan sekitar 21 poin pada malam hari. Hasilnya juga lebih merata antarjalan (simpangan baku 9,73 dan 12,09 untuk DeepSORT, dibanding 20,20 dan 15,69 untuk SORT).</p>
+<div class="scroll"><table>
+<tr><th rowspan="2">Jalan</th><th colspan="2" class="n">Siang</th><th colspan="2" class="n">Malam</th></tr>
+<tr><th class="n">SORT</th><th class="n">DeepSORT</th><th class="n">SORT</th><th class="n">DeepSORT</th></tr>
+<tr><td>MT Haryono</td><td class="n">50,00</td><td class="n">79,17</td><td class="n">44,12</td><td class="n">67,65</td></tr>
+<tr><td>Basuki Rahmat</td><td class="n">52,83</td><td class="n">77,36</td><td class="n">34,21</td><td class="n">68,42</td></tr>
+<tr><td>Brigjen S. Supriadi</td><td class="n">90,63</td><td class="n">96,88</td><td class="n">53,57</td><td class="n">57,14</td></tr>
+<tr><td>Ranu Grati</td><td class="n">92,73</td><td class="n">98,18</td><td class="n">68,29</td><td class="n">85,37</td></tr>
+<tr><td>Ahmad Yani</td><td class="n">73,81</td><td class="n">90,48</td><td class="n">29,03</td><td class="n">54,84</td></tr>
+<tr class="t"><td>Rata-rata</td><td class="n">72,00</td><td class="n">88,37</td><td class="n">45,84</td><td class="n">66,68</td></tr>
+</table></div>
+<p class="cap" style="margin-top:8px">Akurasi dalam persen. DeepSORT unggul di kesepuluh kombinasi jalan dan pencahayaan.</p>
+<p>Alasannya: SORT sering kehilangan jejak ketika kendaraan tertutup sesaat atau berdekatan, lalu memberi nomor identitas baru, sehingga kendaraan yang sama terhitung dua kali atau tidak terhitung. DeepSORT lebih sering mengenali kendaraan yang sama setelah muncul kembali. Jalan Ranu Grati dan Brigjen S. Supriadi pada siang hari paling akurat karena interaksi kendaraannya lebih sedikit, sedangkan malam hari menurunkan akurasi kedua pelacak karena kontras gambar berkurang dan deteksi lebih sering terlewat.</p>
+</section>
+
+<section id="catatan">
+<h2>6. Catatan dalam membaca hasil</h2>
+<div class="note">
+<p><b>Skala pengujian penghitungan kecil.</b> Penghitungan diuji pada 10 video berdurasi 30 detik, yaitu satu video untuk setiap jalan dan kondisi cahaya. Karena itu selisih antarlokasi mudah dipengaruhi kondisi lalu lintas pada satu rekaman. Uji signifikansi statistik juga belum dilakukan.</p>
+<p><b>Ukuran akurasi memakai selisih jumlah total.</b> Akurasi dihitung dari selisih total hitungan sistem dan hitungan manual. Kesalahan lebih hitung dan kurang hitung bisa saling menutupi, sehingga angka ini belum membuktikan bahwa setiap kendaraan dihitung dengan benar. Hitungan manual juga dilakukan oleh penulis pertama lalu diverifikasi.</p>
+<p><b>Akurasi malam hari masih terbatas.</b> Rata-rata 66,68% berarti sistem belum bisa diandalkan penuh untuk penghitungan malam tanpa perbaikan lebih lanjut. DeepSORT juga dipakai dengan pengenal tampilan bawaan tanpa disetel ulang untuk kendaraan.</p>
+<p><b>Data validasi kecil dan sulit dibedakan dari data pemilihan model.</b> Metrik deteksi dihitung pada sekitar 10% dari 800 foto, yang juga dipakai untuk memilih model terbaik. Kendaraan berat hanya muncul sangat sedikit (sekitar 6 contoh pada matriks konfusi), sehingga angka sempurnanya perlu dibaca hati-hati. Pada matriks yang sama, sekitar 10 sepeda motor terlewat dan sekitar 33 deteksi sepeda motor ternyata bukan kendaraan (angka dibaca dari gambar).</p>
+<p style="margin:0"><b>Cakupan terbatas.</b> Lima jalan di satu kota, tanpa hujan lebat atau kabut, dan belum dibandingkan dengan versi YOLO yang lebih lama. Klaim “cukup ringan untuk waktu nyata” belum disertai pengukuran kecepatan proses.</p>
+</div>
+</section>
+
+<section id="saran">
+<h2>7. Langkah lanjut</h2>
+<dl>
+<dt>Data lebih luas</dt><dd>Menambah lokasi dan kota, serta kondisi cuaca seperti hujan lebat dan kabut, agar hasil lebih mudah digeneralisasi.</dd>
+<dt>Pelacak yang lebih baru</dt><dd>Mencoba ByteTrack, OC-SORT, dan BoT-SORT, serta menyetel pengenal tampilan DeepSORT khusus kendaraan.</dd>
+<dt>Evaluasi lebih ketat dan penerapan</dt><dd>Menambah uji signifikansi statistik, mengukur kecepatan proses, dan menyesuaikan model untuk perangkat tepi (edge computing) agar dapat dipasang di dekat kamera.</dd>
+</dl>
+</section>
+
+<footer>
+<b>Moch Afiful Islam</b> · Data Scientist & Data Engineer · Malang, Indonesia<br>
+Kontribusi penulis pertama (pernyataan CRediT): konseptualisasi, metodologi, perangkat lunak, kurasi data, analisis formal, investigasi, validasi, visualisasi, dan penulisan draf awal. Bersama Efendi Zaenudin (Badan Riset dan Inovasi Nasional) dan Indah Yanti (Departemen Matematika, Universitas Brawijaya) sebagai pembimbing.<br>
+Dipublikasikan di CAUCHY – Jurnal Matematika Murni dan Aplikasi, vol. 11 no. 1 (2026), hlm. 427–445. DOI: <a href="https://doi.org/10.18860/cauchy.v11i1.32446">10.18860/cauchy.v11i1.32446</a><br>
+Rekaman CCTV tidak dipublikasikan karena pembatasan institusi dan privasi. Data olahan dan kode tersedia atas permintaan untuk keperluan riset.<br>
+<a href="mailto:islamafiful1907@gmail.com">islamafiful1907@gmail.com</a> · <a href="https://linkedin.com/in/moch-afiful-islam">LinkedIn</a> · <a href="https://github.com/mochafifulislam">GitHub</a>
+</footer>
+</div>
+</body>
+</html>

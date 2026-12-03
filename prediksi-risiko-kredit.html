@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studi Kasus: Memprediksi Risiko Gagal Bayar Pinjaman – Moch Afiful Islam</title>
+<style>
+:root{--bg:#f6f8f8;--sf:#fff;--tx:#14262b;--mu:#566b70;--ln:#d5dfe1;--ac:#00808f;--acbg:#e3f2f3;--am:#c98a12;--rd:#b3402f}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1b1e;--sf:#16272b;--tx:#e6eff0;--mu:#93a9ad;--ln:#2a4046;--ac:#4cc3d0;--acbg:#173338;--am:#e5b04a;--rd:#ee8b79;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.7 "Segoe UI",system-ui,sans-serif}
+header{background:#007a89;color:#fff;padding:48px 20px 40px}
+.in{max-width:760px;margin:0 auto;padding:0 20px}
+header .in{padding:0}
+header small{opacity:.85;font-size:15px}
+h1{font:700 clamp(28px,5vw,42px)/1.2 Georgia,serif;margin:10px 0 14px}
+header p{margin:0;max-width:60ch;font-size:18px;opacity:.95}
+nav{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);overflow-x:auto;white-space:nowrap;padding:8px 0}
+nav a{display:inline-block;padding:4px 12px;color:var(--mu);text-decoration:none;font-size:14px;border-radius:14px}
+nav a:hover{background:var(--acbg);color:var(--ac)}
+section{padding:36px 0 8px}
+h2{font:700 26px/1.3 Georgia,serif;margin:0 0 12px}
+h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.sum{background:var(--sf);border:1px solid var(--ln);border-left:5px solid var(--ac);border-radius:8px;padding:16px 20px;margin:28px 0 0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
+.k div{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
+.k strong{display:block;font:700 26px Georgia,serif;color:var(--ac)}
+.k span{font-size:14px;color:var(--mu);line-height:1.4;display:block}
+dl{margin:0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}
+code{background:var(--acbg);color:var(--ac);padding:1px 6px;border-radius:4px;font-size:.88em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+.bars{display:grid;grid-template-columns:125px 1fr 46px;gap:6px 10px;align-items:center;font-size:14px;margin:12px 0}
+.bars .t{background:var(--acbg);border-radius:3px;height:14px;position:relative}
+.bars .t i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--ac)}
+.bars .n i{background:var(--rd)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 18px}
+.flow span{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:6px 12px;font-size:15px}
+.flow .h{background:var(--ac);color:#fff;border-color:var(--ac)}
+.note{background:var(--sf);border:1px solid var(--am);border-radius:8px;padding:14px 18px;margin:16px 0}
+.cap{font-size:13px;color:var(--mu);margin:-6px 0 14px}
+footer{margin-top:44px;padding:28px 0 44px;border-top:1px solid var(--ln);color:var(--mu);font-size:15px}
+footer a{color:var(--ac)}
+:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+</style>
+</head>
+<body><style>.pf-bar{position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 16px;background:var(--sf,#fff);border-bottom:1px solid var(--ln,#ddd);font:600 14px "Segoe UI",system-ui,sans-serif}.pf-bar a{color:var(--ac,#1565b8);text-decoration:none}.pf-bar a:hover{text-decoration:underline}nav{top:41px!important}html{scroll-padding-top:100px!important}</style><div class="pf-bar"><a href="index.html#proyek">← Portofolio Moch Afiful Islam</a><a href="mailto:islamafiful1907@gmail.com?subject=Diskusi%20studi%20kasus">Diskusikan proyek ini</a></div>
+<header><div class="in">
+<small>Studi kasus · ID/X Partners × Rakamin Academy · Agustus 2026</small>
+<h1>Memprediksi Risiko Gagal Bayar Pinjaman dengan Model yang Bisa Dijelaskan</h1>
+<p>Oleh Moch Afiful Islam, Data Scientist & Data Engineer. Dokumen ini menceritakan proyek saya dari masalah bisnis sampai hasil, dengan bahasa yang bisa diikuti tanpa latar belakang teknis.</p>
+</div></header>
+<nav><div class="in">
+<a href="#ringkasan">Ringkasan</a><a href="#masalah">Masalah</a><a href="#data">Data</a><a href="#fitur">Fitur</a><a href="#eda">Temuan awal</a><a href="#model">Model</a><a href="#hasil">Hasil</a><a href="#catatan">Catatan penting</a><a href="#saran">Saran</a>
+</div></nav>
+
+<div class="in">
+
+<div class="sum" id="ringkasan">
+<b>Ringkasan singkat.</b> Bank perlu memutuskan siapa yang layak menerima pinjaman. Saya membangun model yang menilai peluang seorang peminjam gagal bayar dari 5.000 data historis, lalu memakai teknik SHAP agar setiap penilaian bisa dijelaskan alasannya. Pada data uji, model mencapai AUC 0,9995 (skala 0 sampai 1). Hasil ini sangat tinggi, dan saya jelaskan di bagian <a href="#catatan" style="color:var(--ac)">Catatan penting</a> bagaimana sebaiknya membacanya.
+</div>
+<div class="k">
+<div><strong>5.000</strong><span>peminjam dalam data, 20% di antaranya gagal bayar</span></div>
+<div><strong>0,9995</strong><span>skor AUC model akhir pada 1.000 data uji</span></div>
+<div><strong>Rp 1,4775 M</strong><span>laba portofolio simulasi pada ambang terbaik</span></div>
+<div><strong>SHAP</strong><span>penjelasan alasan di balik setiap skor risiko</span></div>
+</div>
+
+<section id="masalah">
+<h2>1. Masalah yang ingin dipecahkan</h2>
+<p>Memberi pinjaman adalah bisnis utama bank, tetapi selalu ada risiko peminjam tidak membayar. Menilai risiko itu secara manual lambat dan bisa berbeda antar penilai. Aturan sederhana (misalnya “tolak jika cicilan terlalu besar”) dan model linear sering melewatkan kombinasi faktor yang baru berbahaya jika muncul bersamaan.</p>
+<p>Tujuan saya: sebuah penilaian risiko otomatis yang <b>akurat</b> dan sekaligus <b>transparan</b>, karena keputusan kredit harus bisa dipertanggungjawabkan kepada manajemen dan auditor.</p>
+</section>
+
+<section id="data">
+<h2>2. Data yang digunakan</h2>
+<p>Data berisi 5.000 peminjam historis dengan 11 variabel yang dipakai model. Ada enam informasi dasar:</p>
+<dl>
+<dt>Pendapatan tahunan <code>annual_inc</code></dt><dd>Seberapa besar penghasilan peminjam dalam setahun.</dd>
+<dt>Jumlah pinjaman <code>loan_amnt</code></dt><dd>Nilai uang yang dipinjam.</dd>
+<dt>Suku bunga <code>int_rate</code></dt><dd>Bunga yang dikenakan pada pinjaman.</dd>
+<dt>Debt-to-income <code>dti</code></dt><dd>Perbandingan total cicilan utang terhadap penghasilan. Makin tinggi, makin berat beban peminjam.</dd>
+<dt>Lama bekerja <code>emp_length</code></dt><dd>Indikator stabilitas pekerjaan.</dd>
+<dt>Utilisasi kredit <code>revol_util</code></dt><dd>Seberapa penuh batas kredit yang sudah terpakai.</dd>
+</dl>
+<p style="margin-top:14px">Tiap peminjam diberi label: pinjaman baik (4.000 orang, 80%) atau pinjaman buruk atau gagal bayar (1.000 orang, 20%).</p>
+</section>
+
+<section id="fitur">
+<h2>3. Mengubah data mentah menjadi sinyal risiko</h2>
+<p>Angka mentah saja belum menunjukkan kemampuan membayar. Pendapatan Rp 100 juta dan pinjaman Rp 50 juta terasa ringan, tetapi pinjaman yang sama pada pendapatan Rp 60 juta jauh lebih berat. Karena itu saya membuat lima ukuran baru yang dipakai analis kredit:</p>
+<div class="scroll"><table>
+<tr><th>Ukuran baru</th><th>Cara menghitung</th><th>Artinya</th></tr>
+<tr><td>LTI</td><td><code>pinjaman ÷ pendapatan tahunan</code></td><td>Seberapa besar pinjaman dibanding penghasilan</td></tr>
+<tr><td>DSCR</td><td><code>pendapatan bulanan ÷ cicilan bulanan</code></td><td>Seberapa lega kemampuan membayar cicilan</td></tr>
+<tr><td>Interest burden</td><td><code>pinjaman × bunga ÷ pendapatan</code></td><td>Beban bunga relatif terhadap penghasilan</td></tr>
+<tr><td>Risk compound</td><td><code>1,5×LTI + (DTI÷20)×(utilisasi÷50)</code></td><td>Gabungan tekanan pinjaman, utang, dan pemakaian kredit</td></tr>
+<tr><td>High-risk flag</td><td>DTI &gt; 35, utilisasi &gt; 75, dan LTI &gt; 0,3 sekaligus</td><td>Penanda peminjam yang berisiko di tiga sisi</td></tr>
+</table></div>
+</section>
+
+<section id="eda">
+<h2>4. Temuan awal dari data</h2>
+<p>Hal pertama yang saya periksa adalah keseimbangan data. Gagal bayar hanya 20%, sehingga data uji dibuat dengan proporsi yang sama (teknik <i>stratified split</i>) agar hasil penilaian tidak bias.</p>
+<p>Berikutnya, saya mengukur variabel mana yang paling berhubungan dengan gagal bayar. Ukuran buatan saya paling kuat, sedangkan variabel mentah hampir tidak menunjukkan hubungan langsung.</p>
+<div class="bars" id="corr" role="img" aria-label="Korelasi setiap variabel dengan gagal bayar"></div>
+<p class="cap">Korelasi dengan gagal bayar (nilai pendekatan dari grafik proyek). Batang merah berarti hubungan negatif.</p>
+</section>
+
+<section id="persiapan">
+<h2>5. Menyiapkan data dengan adil</h2>
+<p>Data diperiksa lebih dulu: tidak ada nilai yang hilang dan tipe angka konsisten. Lalu data dibagi dua: <b>4.000 untuk melatih</b> model dan <b>1.000 untuk menguji</b>. Data uji tidak dipakai selama pelatihan, sehingga ia berfungsi seperti “ujian akhir” yang belum pernah dilihat model.</p>
+<div class="flow"><span>Periksa data</span>→<span>Bagi 80:20</span>→<span>Jaga proporsi 80:20 gagal bayar</span>→<span class="h">1.000 data uji terpisah</span></div>
+</section>
+
+<section id="model">
+<h2>6. Membangun model</h2>
+<p>Saya mulai dari model sederhana, <b>Logistic Regression</b>, sebagai pembanding. Lalu saya mencoba <b>XGBoost</b>, model berbasis banyak pohon keputusan yang mampu menangkap kombinasi faktor yang rumit. Pengaturannya dioptimalkan otomatis dengan Optuna: 100 percobaan, masing-masing diuji dengan validasi silang 5 lipatan.</p>
+<div class="flow"><span>Logistic Regression (pembanding)</span>→<span>XGBoost</span>→<span>Optuna, 100 percobaan</span>→<span class="h">Model akhir</span></div>
+<p>Pengaturan terpilih: 450 pohon, kedalaman maksimum 6, learning rate 0,0342, subsample 0,85, colsample 0,80, min child weight 2, gamma 0,12.</p>
+</section>
+
+<section id="hasil">
+<h2>7. Hasil</h2>
+<p>AUC mengukur kemampuan model membedakan peminjam yang akan gagal bayar dari yang tidak: 0,5 sama dengan menebak, 1,0 sama dengan sempurna.</p>
+<div class="scroll"><table>
+<tr><th>Model</th><th>AUC</th><th>Ambang keputusan</th><th>Laba maksimum (simulasi)</th></tr>
+<tr><td>Logistic Regression</td><td>0,9994</td><td>0,62</td><td>Rp 1.470.000.000</td></tr>
+<tr><td>XGBoost + Optuna</td><td>0,9995</td><td>0,10</td><td>Rp 1.477.500.000</td></tr>
+</table></div>
+<p style="margin-top:14px">“Ambang keputusan” adalah batas skor risiko untuk menolak pinjaman. Ambang yang dipilih adalah yang menghasilkan laba portofolio tertinggi pada simulasi, bukan sekadar akurasi tertinggi, supaya model berguna bagi keputusan bisnis. XGBoost menghasilkan laba sekitar 0,5% lebih tinggi daripada pembandingnya.</p>
+<h3>Mengapa sebuah peminjam dinilai berisiko? (SHAP)</h3>
+<p>SHAP menunjukkan seberapa besar tiap faktor mendorong skor risiko. Dengan ini, setiap keputusan penolakan punya alasan yang bisa ditunjukkan.</p>
+<div class="bars" id="shap" role="img" aria-label="Pengaruh faktor terhadap skor risiko"></div>
+<p class="cap">Rata-rata pengaruh mutlak tiap faktor (nilai pendekatan dari grafik proyek).</p>
+</section>
+
+<section id="catatan">
+<h2>8. Catatan penting dalam membaca hasil</h2>
+<div class="note">
+<p><b>Skor mendekati sempurna jarang terjadi pada data kredit nyata.</b> Di dunia nyata, perilaku peminjam punya banyak faktor yang tidak tercatat, sehingga AUC yang wajar biasanya jauh di bawah 1. Karena itu saya membaca angka ini sebagai hasil pada <i>dataset ini</i>, bukan jaminan kinerja pada peminjam sesungguhnya.</p>
+<p>Dua hal mendukung kehati-hatian ini: model sederhana sudah mencapai skor hampir sama (0,9994), dan ukuran buatan sendiri jauh lebih berpengaruh daripada data mentah. Artinya pola dalam data ini sangat jelas dan mudah ditangkap.</p>
+<p style="margin:0">Yang saya yakini dari proyek ini adalah <b>alur kerjanya</b>: merumuskan masalah bisnis, membuat fitur berbasis logika kredit, membandingkan dengan pembanding, memilih ambang berdasarkan laba, dan menjelaskan keputusan dengan SHAP.</p>
+</div>
+</section>
+
+<section id="saran">
+<h2>9. Saran sebelum dipakai pada keputusan nyata</h2>
+<dl>
+<dt>Uji pada data pinjaman nyata</dt><dd>Gunakan pembagian berdasarkan waktu, yaitu melatih dengan data lama dan menguji dengan data yang lebih baru, supaya mirip kondisi sebenarnya.</dd>
+<dt>Mulai dari model yang sederhana</dt><dd>Karena Logistic Regression hampir setara dan lebih mudah diaudit, model ini layak jadi titik awal. XGBoost dipertimbangkan jika data nyata menunjukkan manfaat tambahan.</dd>
+<dt>Pastikan skor risiko dapat dipercaya</dt><dd>Lakukan kalibrasi probabilitas, uji kewajaran antar kelompok peminjam, dan pantau perubahan pola data setelah model berjalan.</dd>
+</dl>
+</section>
+
+<footer>
+<b>Moch Afiful Islam</b><br>Data Scientist & Data Engineer · Malang, Indonesia<br>
+Alumni S1 Matematika Universitas Brawijaya (2022–2026). Pengalaman: Computer Vision Researcher Intern di BRIN, Data Analytics Intern di PT Bank Syariah Indonesia Tbk., dan Asisten Pengajar Departemen Matematika UB.<br>
+<a href="mailto:islamafiful1907@gmail.com">islamafiful1907@gmail.com</a> · <a href="https://linkedin.com/in/moch-afiful-islam">linkedin.com/in/moch-afiful-islam</a><br>
+Kode dan materi presentasi lengkap dapat saya bagikan atas permintaan.
+</footer>
+</div>
+<script>
+function fill(id,rows,max,plus){var el=document.getElementById(id);rows.forEach(function(r){var v=r[1],w=Math.abs(v)/max*100;
+el.insertAdjacentHTML('beforeend','<span>'+r[0]+'</span><div class="t'+(v<0?' n':'')+'"><i style="width:'+w+'%"></i></div><span>'+(plus&&v>0?'+':'')+v+'</span>')})}
+fill('corr',[['risk_compound',.72],['lti',.71],['interest_burden',.70],['high_risk_flag',.27],['int_rate',.18],['revol_util',.05],['dti',.03],['loan_amnt',.01],['emp_length',-.01],['dscr',-.05],['annual_inc',-.06]],.8,true);
+fill('shap',[['risk_compound',2.45],['interest_burden',1.82],['high_risk_flag',1.15],['lti',.94],['int_rate',.52],['dscr',.38],['revol_util',.21],['dti',.12],['annual_inc',.05],['emp_length',.02],['loan_amnt',.01]],2.6,false);
+</script>
+</body>
+</html>

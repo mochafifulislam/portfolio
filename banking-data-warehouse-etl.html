@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studi Kasus: Data Warehouse dan Pipeline ETL Perbankan – Moch Afiful Islam</title>
+<style>
+:root{--bg:#f2f6f8;--sf:#fff;--tx:#10262f;--mu:#566b74;--ln:#d6e0e5;--ac:#0b7f8c;--acbg:#e1f1f3;--gd:#e8a50e;--rd:#c8452b;--hd:#0b2a3b;--cd:#0b2a3b;--cdt:#dbe8ec}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1a22;--sf:#13262f;--tx:#e5eff2;--mu:#92a9b2;--ln:#27404b;--ac:#4cc3d0;--acbg:#16323a;--gd:#f2b93b;--rd:#ee8b79;--hd:#081720;--cd:#081720;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.7 "Segoe UI",system-ui,sans-serif}
+header{background:var(--hd);color:#fff;padding:48px 20px 40px}
+.in{max-width:780px;margin:0 auto;padding:0 20px}header .in{padding:0}
+header small{color:var(--gd);font-size:15px}
+h1{font:700 clamp(28px,5vw,42px)/1.2 Georgia,serif;margin:10px 0 14px}
+header p{margin:0;max-width:60ch;font-size:18px;opacity:.92}
+nav{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);overflow-x:auto;white-space:nowrap;padding:8px 0}
+nav a{display:inline-block;padding:4px 12px;color:var(--mu);text-decoration:none;font-size:14px;border-radius:14px}
+nav a:hover{background:var(--acbg);color:var(--ac)}
+section{padding:36px 0 8px}
+h2{font:700 26px/1.3 Georgia,serif;margin:0 0 12px}h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.sum{background:var(--sf);border:1px solid var(--ln);border-left:5px solid var(--gd);border-radius:8px;padding:16px 20px;margin:28px 0 0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.k div{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
+.k strong{display:block;font:700 28px Georgia,serif;color:var(--ac)}
+.k span{font-size:14px;color:var(--mu);line-height:1.4;display:block}
+.k .r strong{color:var(--rd)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 18px}
+.flow span{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:6px 12px;font-size:15px}
+.flow .h{background:var(--ac);color:#fff;border-color:var(--ac)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+td.n,th.n{text-align:right}
+code{background:var(--acbg);color:var(--ac);padding:1px 6px;border-radius:4px;font-size:.88em}
+.tbls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.tb{background:var(--sf);border:1px solid var(--ln);border-top:4px solid var(--ac);border-radius:8px;padding:10px 14px;font-size:14px}
+.tb.f{border-top-color:var(--gd)}.tb b{display:block;font-size:15px;margin-bottom:4px}
+.tb em{font-style:normal;color:var(--mu);display:block}
+.tb i{font-style:normal;font-weight:700;color:var(--rd);font-size:12px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:14px 18px;margin:10px 0}
+.note{background:var(--sf);border:1px solid var(--gd);border-radius:8px;padding:14px 18px;margin:16px 0}
+dl{margin:0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}
+details{background:var(--sf);border:1px solid var(--ln);border-radius:8px;margin:10px 0;padding:10px 16px}
+summary{cursor:pointer;font-weight:600}
+pre{background:var(--cd);color:var(--cdt);border-radius:6px;padding:14px;overflow-x:auto;font:13px/1.55 Consolas,monospace;margin:10px 0 4px}
+footer{margin-top:44px;padding:28px 0 44px;border-top:1px solid var(--ln);color:var(--mu);font-size:15px}
+footer a{color:var(--ac)}
+:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+</style>
+</head>
+<body><style>.pf-bar{position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 16px;background:var(--sf,#fff);border-bottom:1px solid var(--ln,#ddd);font:600 14px "Segoe UI",system-ui,sans-serif}.pf-bar a{color:var(--ac,#1565b8);text-decoration:none}.pf-bar a:hover{text-decoration:underline}nav{top:41px!important}html{scroll-padding-top:100px!important}</style><div class="pf-bar"><a href="index.html#proyek">← Portofolio Moch Afiful Islam</a><a href="mailto:islamafiful1907@gmail.com?subject=Diskusi%20studi%20kasus">Diskusikan proyek ini</a></div>
+<header><div class="in">
+<small>Studi kasus · Data Engineer · ID/X Partners × Rakamin Academy</small>
+<h1>Menyatukan Data Transaksi Bank yang Tersebar ke Satu Data Warehouse</h1>
+<p>Oleh Moch Afiful Islam. Dokumen ini menceritakan proyek saya dari masalah laporan yang terlambat sampai gudang data yang siap dipakai analisis, dengan bahasa yang bisa diikuti tanpa latar belakang teknis.</p>
+</div></header>
+<nav><div class="in">
+<a href="#ringkasan">Ringkasan</a><a href="#masalah">Masalah</a><a href="#solusi">Solusi</a><a href="#desain">Desain gudang</a><a href="#etl">Proses ETL</a><a href="#kualitas">Kualitas data</a><a href="#laporan">Laporan cepat</a><a href="#catatan">Catatan</a><a href="#saran">Saran</a>
+</div></nav>
+
+<div class="in">
+
+<div class="sum" id="ringkasan">
+<b>Ringkasan singkat.</b> Sebuah bank menyimpan transaksi di tiga tempat berbeda (file Excel, file CSV, dan database SQL Server), sehingga laporan selalu terlambat. Saya membangun satu <i>data warehouse</i> di SQL Server, proses ETL untuk mengisinya, dan dua prosedur laporan siap pakai. Dari 29 baris transaksi yang digabung, 2 duplikat dibuang, 24 masuk ke gudang data, dan 3 baris bermasalah disimpan di tabel terpisah untuk ditelusuri.
+</div>
+<div class="k">
+<div><strong>3</strong><span>sumber data disatukan: Excel, CSV, SQL Server</span></div>
+<div><strong>29→27</strong><span>baris transaksi setelah 2 duplikat dibuang</span></div>
+<div><strong>24</strong><span>baris transaksi bersih masuk ke tabel fakta</span></div>
+<div class="r"><strong>3</strong><span>baris ditolak, disimpan di tabel reject</span></div>
+</div>
+
+<section id="masalah">
+<h2>1. Masalah yang ingin dipecahkan</h2>
+<p>Transaksi nasabah tercatat di tiga tempat: file <code>transaction_excel</code>, file <code>transaction_csv</code>, dan database SQL Server (tabel transaksi, rekening, nasabah, cabang, kota, dan provinsi). Setiap kali laporan dibutuhkan, data harus ditarik satu per satu dari masing-masing sumber, lalu digabung manual. Akibatnya laporan selalu terlambat dan rawan salah hitung.</p>
+<p>Tugas saya: membangun satu tempat penyimpanan terpusat dengan tiga tabel dimensi dan satu tabel fakta, mengisinya lewat proses ETL tanpa data ganda, dan menyediakan dua prosedur tersimpan (<i>stored procedure</i>) untuk ringkasan cepat.</p>
+</section>
+
+<section id="solusi">
+<h2>2. Rancangan solusi</h2>
+<p>Ide dasarnya sederhana: ambil data dari semua sumber, rapikan, lalu simpan di satu gudang yang strukturnya sudah dirancang untuk pelaporan. Proses ini disebut <b>ETL</b>:</p>
+<div class="flow"><span>Sumber: Excel (7 baris), CSV (12 baris), SQL Server (6 tabel)</span>→<span><b>Extract</b>: baca data</span>→<span><b>Transform</b>: gabung, rapikan, hapus duplikat</span>→<span class="h"><b>Load</b>: dimensi dulu, baru fakta</span></div>
+<p>Alat yang saya pakai: SQL Server 2019 dan T-SQL untuk gudang data dan prosedur, serta Python (pandas, SQLAlchemy, pyodbc) untuk proses ETL. Tugas ini mengacu pada Talend, dan saya membangun padanan setiap komponennya di Python (misalnya tMap untuk menggabung dan merapikan, tUnite untuk menyatukan sumber, tUniq untuk membuang duplikat).</p>
+</section>
+
+<section id="desain">
+<h2>3. Desain data warehouse</h2>
+<p>Gudang data disusun dengan pola yang umum untuk pelaporan, yaitu satu tabel <b>fakta</b> (peristiwa yang dihitung, di sini transaksi) yang dikelilingi tabel <b>dimensi</b> (konteks: siapa, rekening mana, cabang mana).</p>
+<div class="tbls">
+<div class="tb"><b>DimCustomer</b><em>CustomerID · nama · alamat · kota · provinsi · usia · jenis kelamin · email</em></div>
+<div class="tb"><b>DimAccount</b><em>AccountID · CustomerID · jenis rekening · saldo · tanggal buka · status</em></div>
+<div class="tb"><b>DimBranch</b><em>BranchID · nama cabang · lokasi</em></div>
+<div class="tb f"><b>FactTransaction</b><em>TransactionKey · TransactionID · AccountID · tanggal · jumlah · jenis transaksi · BranchID</em></div>
+</div>
+<h3>Tiga keputusan desain yang saya ambil</h3>
+<dl>
+<dt>Setiap tabel punya kunci utama, dan hubungan antartabel dikunci</dt><dd>AccountID, CustomerID, dan BranchID dijaga dengan foreign key, sehingga transaksi tidak bisa menunjuk rekening atau cabang yang tidak ada.</dd>
+<dt>Tabel fakta memakai kunci buatan (<code>TransactionKey</code>)</dt><dd>Nomor transaksi (<code>TransactionID</code>) ternyata tidak unik antarsumber: ID 6 dan 7 muncul di lebih dari satu sumber. Karena itu saya tidak memakainya sebagai kunci utama.</dd>
+<dt>Duplikat dicegah di level database</dt><dd>Sebuah aturan UNIQUE atas enam kolom bisnis menolak baris yang sama persis, jadi perlindungan tidak hanya bergantung pada proses ETL.</dd>
+</dl>
+</section>
+
+<section id="etl">
+<h2>4. Proses ETL</h2>
+<h3>Dimensi: menggabung dan merapikan</h3>
+<p>Data nasabah digabung dengan tabel kota dan provinsi, lalu dirapikan: teks diubah menjadi huruf kapital dan nama kolom diseragamkan. Contoh satu nasabah:</p>
+<div class="scroll"><table>
+<tr><th>Kolom</th><th>Nilai sumber</th><th>Di DimCustomer</th></tr>
+<tr><td>CustomerName</td><td>Shelly Juwita</td><td>SHELLY JUWITA</td></tr>
+<tr><td>CityName</td><td>city_id = 2</td><td>KELAPA GADING</td></tr>
+<tr><td>StateName</td><td>state_id = 1</td><td>JAKARTA UTARA</td></tr>
+<tr><td>Gender</td><td>female</td><td>FEMALE</td></tr>
+</table></div>
+<p style="margin-top:12px">Tabel rekening dan cabang disalin apa adanya dengan nama kolom diseragamkan. Hasilnya: 20 nasabah, 21 rekening, dan 5 cabang.</p>
+<h3>Fakta: menyatukan tiga sumber</h3>
+<p>Tabel fakta menggabungkan 10 baris dari database, 7 dari Excel, dan 12 dari CSV, total 29 baris. Dari situ saya menemukan tiga hal:</p>
+<div class="card"><b>Duplikat persis (2 baris).</b> Transaksi ID 14 dan 15 ada di Excel dan CSV sekaligus. Hanya satu salinan yang disimpan.</div>
+<div class="card"><b>Nomor ID bentrok, tetapi bukan duplikat.</b> ID 6 dan 7 ada di database (tahun 2022) dan di Excel (tahun 2024) dengan tanggal berbeda. Keduanya adalah kejadian yang berbeda, jadi dua-duanya dipertahankan.</div>
+<div class="card"><b>Transaksi yatim (3 baris).</b> ID 23 sampai 25 menunjuk rekening 22 dan 23 yang tidak ada di DimAccount. Baris ini tidak dimasukkan ke tabel fakta, tetapi disimpan di tabel <code>FactTransactionReject</code> agar bisa ditelusuri.</div>
+</section>
+
+<section id="kualitas">
+<h2>5. Hasil akhir dan kualitas data</h2>
+<div class="flow"><span>29 baris digabung</span>→<span>27 unik (2 duplikat dibuang)</span>→<span class="h">24 masuk fakta</span><span style="border-color:var(--rd)">3 ke tabel reject</span></div>
+<p>Angka ini saling cocok: 24 + 3 = 27, dan tidak ada baris yang hilang tanpa jejak. Data yang tidak lolos pemeriksaan tidak dibuang diam-diam, melainkan disimpan beserta alasannya sehingga tim bank dapat memperbaiki sumbernya.</p>
+</section>
+
+<section id="laporan">
+<h2>6. Dua laporan cepat dari gudang data</h2>
+<p>Agar tim bisnis tidak perlu menulis query sendiri, saya membuat dua prosedur tersimpan.</p>
+<h3>DailyTransaction: ringkasan transaksi per hari</h3>
+<p>Pengguna cukup memasukkan tanggal awal dan akhir. Hasilnya jumlah transaksi dan total nominal per hari. Tanggal akhir dihitung penuh, sehingga transaksi malam hari pada tanggal itu tidak terpotong.</p>
+<div class="scroll"><table>
+<tr><th>Tanggal</th><th class="n">Jumlah transaksi</th><th class="n">Total nominal</th></tr>
+<tr><td>2024-01-18</td><td class="n">1</td><td class="n">50.000</td></tr>
+<tr><td>2024-01-19</td><td class="n">1</td><td class="n">100.000</td></tr>
+<tr><td>2024-01-20</td><td class="n">3</td><td class="n">2.000.000</td></tr>
+<tr><td>2024-01-21</td><td class="n">2</td><td class="n">2.000.000</td></tr>
+<tr><td>2024-01-22</td><td class="n">7</td><td class="n">4.380.000</td></tr>
+</table></div>
+<details><summary>Lihat kode SQL</summary><pre>CREATE OR ALTER PROCEDURE dbo.DailyTransaction
+    @start_date DATE, @end_date DATE
+AS
+BEGIN
+  SET NOCOUNT ON;
+  SELECT CAST(TransactionDate AS DATE) AS [Date],
+         COUNT(*) AS TotalTransactions,
+         SUM(Amount) AS TotalAmount
+  FROM dbo.FactTransaction
+  WHERE TransactionDate >= @start_date
+    AND TransactionDate < DATEADD(DAY, 1, @end_date)
+  GROUP BY CAST(TransactionDate AS DATE)
+  ORDER BY [Date];
+END;</pre></details>
+<h3>BalancePerCustomer: saldo terkini per nasabah</h3>
+<p>Pengguna mengetik nama (cukup sebagian), lalu mendapat saldo awal dan saldo terkini setiap rekening aktif nasabah tersebut. Saldo terkini dihitung dari saldo awal ditambah setoran dan dikurangi transaksi lainnya. Rekening yang belum punya transaksi tetap tampil.</p>
+<div class="scroll"><table>
+<tr><th>Nasabah</th><th>Jenis</th><th class="n">Saldo awal</th><th class="n">Saldo terkini</th></tr>
+<tr><td>SHELLY JUWITA</td><td>checking</td><td class="n">25.000.000</td><td class="n">14.000.000</td></tr>
+<tr><td>SHELLY JUWITA</td><td>saving</td><td class="n">1.500.000</td><td class="n">1.600.000</td></tr>
+</table></div>
+<details><summary>Lihat kode SQL</summary><pre>CREATE OR ALTER PROCEDURE dbo.BalancePerCustomer
+    @name VARCHAR(100)
+AS
+BEGIN
+  SELECT c.CustomerName, a.AccountType, a.Balance,
+    CAST(a.Balance AS BIGINT) + ISNULL(SUM(
+      CASE WHEN t.TransactionType = 'Deposit'
+           THEN t.Amount ELSE -t.Amount END), 0) AS CurrentBalance
+  FROM dbo.DimAccount a
+  JOIN dbo.DimCustomer c ON c.CustomerID = a.CustomerID
+  LEFT JOIN dbo.FactTransaction t ON t.AccountID = a.AccountID
+  WHERE a.Status = 'active'
+    AND c.CustomerName LIKE '%' + @name + '%'
+  GROUP BY a.AccountID, c.CustomerName, a.AccountType, a.Balance
+  ORDER BY c.CustomerName, a.AccountType;
+END;</pre></details>
+</section>
+
+<section id="catatan">
+<h2>7. Catatan dalam membaca hasil</h2>
+<div class="note">
+<p><b>Ini proyek berskala latihan.</b> Datanya kecil (20 nasabah, 29 baris transaksi), sehingga cocok untuk mendemonstrasikan rancangan dan logika ETL, tetapi belum membuktikan kinerja pada jutaan transaksi.</p>
+<p style="margin:0"><b>Perhitungan saldo memakai satu asumsi:</b> setoran (<i>Deposit</i>) menambah saldo dan semua jenis transaksi lain mengurangi. Jika bank memiliki jenis transaksi lain yang menambah saldo, aturannya perlu disesuaikan.</p>
+</div>
+</section>
+
+<section id="saran">
+<h2>8. Saran pengembangan</h2>
+<dl>
+<dt>Pemuatan bertahap dan terjadwal</dt><dd>Hanya memuat data baru setiap hari secara otomatis, bukan memuat ulang seluruh data.</dd>
+<dt>Pemantauan kualitas data</dt><dd>Laporan rutin dari tabel reject agar sumber masalah, seperti rekening yang belum terdaftar, diperbaiki di hulu.</dd>
+<dt>Pengujian skala besar</dt><dd>Menguji waktu proses dan indeks dengan volume data yang menyerupai kondisi bank sesungguhnya.</dd>
+</dl>
+</section>
+
+<footer>
+<b>Moch Afiful Islam</b><br>Data Engineer · Malang, Jawa Timur<br>
+Lulusan S1 Matematika Universitas Brawijaya dengan fokus Business Analytics, Data Analytics, Information Retrieval, dan AI Engineering.<br>
+<a href="mailto:islamafiful1907@gmail.com">islamafiful1907@gmail.com</a> · <a href="https://linkedin.com/in/moch-afiful-islam">LinkedIn</a> · <a href="https://github.com/mochafifulislam">GitHub</a><br>
+Skrip SQL, kode ETL (<code>etl_dwh.py</code>), dan hasil dalam bentuk CSV tersedia di repositori GitHub proyek.
+</footer>
+</div>
+</body>
+</html>
